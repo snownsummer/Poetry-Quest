@@ -188,6 +188,64 @@ label { font-weight:650; }
   justify-content:space-between;
 }
 .word-input { max-width:180px; }
+/* Challenge completion popup */
+.result-overlay {
+  position:fixed;
+  inset:0;
+  z-index:20;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:18px;
+  background:#080a10dd;
+  overflow-y:auto;
+}
+#result .panel {
+  width:min(480px,100%);
+  max-height:calc(100dvh - 36px);
+  overflow-y:auto;
+  margin:auto;
+  padding:26px;
+  text-align:center;
+  border-color:var(--gold);
+  box-shadow:0 18px 70px #000b;
+  animation:resultPop .28s ease-out both;
+}
+#result h2 { color:var(--gold); margin-bottom:8px; }
+#resultText { color:var(--muted); line-height:1.55; }
+#result .stats { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); }
+#result .stat { min-width:0; }
+@keyframes resultPop {
+  from { opacity:0; transform:translateY(14px) scale(.97); }
+  to { opacity:1; transform:translateY(0) scale(1); }
+}
+.confetti-layer {
+  position:fixed;
+  inset:0;
+  z-index:30;
+  overflow:hidden;
+  pointer-events:none;
+}
+.confetti-piece {
+  position:absolute;
+  top:-24px;
+  left:var(--x);
+  width:var(--w);
+  height:var(--h);
+  border-radius:2px;
+  background:var(--c);
+  opacity:0;
+  animation:confettiFall var(--duration) cubic-bezier(.15,.65,.35,1) var(--delay) forwards;
+}
+@keyframes confettiFall {
+  0% { opacity:1; transform:translate3d(0,-5vh,0) rotate(0deg); }
+  100% { opacity:.95; transform:translate3d(var(--drift),110vh,0) rotate(var(--spin)); }
+}
+@media(prefers-reduced-motion:reduce) {
+  #result .panel { animation:none; }
+  .confetti-piece { animation-duration:1ms; }
+}
+
 .failure-overlay {
   position:fixed;
   inset:0;
@@ -733,18 +791,24 @@ body.focus-mode #game > .panel {
   </div>
 </section>
 
-<section id="result" class="hidden">
-  <div class="panel" style="text-align:center">
-    <h2>🏆 Challenge Complete!</h2>
-    <p id="resultText"></p>
+<section id="result" class="result-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="resultHeading" aria-describedby="resultText">
+  <div class="panel">
+    <h2 id="resultHeading">🏆 Challenge Complete!</h2>
+    <p id="resultText" aria-live="polite"></p>
     <div class="stats">
       <div class="stat"><strong id="resultScore">0%</strong>Accuracy</div>
+      <div class="stat"><strong id="resultCorrect">0</strong>Correct answers</div>
+      <div class="stat"><strong id="resultMistakes">0</strong>Mistakes</div>
+      <div class="stat"><strong id="resultHints">0</strong>Hints used</div>
       <div class="stat"><strong id="resultXp">0</strong>XP gained</div>
     </div>
-    <button class="primary" id="resultBack">Back to challenges</button>
-    <button id="tryAgain">Try again</button>
+    <div class="row" style="margin-top:16px">
+      <button class="primary" id="resultBack">Continue</button>
+      <button id="tryAgain">Try again</button>
+    </div>
   </div>
 </section>
+<div id="confettiLayer" class="confetti-layer hidden" aria-hidden="true"></div>
 </main>
 
 <div id="failureOverlay" class="failure-overlay hidden">
@@ -798,6 +862,7 @@ let index=0;
 let score=0;
 let revealed=new Set();
 let mistakes=0;
+let totalMistakes=0;
 let locked=false;
 let hintLimit=0;
 let hintsUsed=0;
@@ -1634,6 +1699,7 @@ function startActivity(selectedStage,difficulty=lastDifficulty){
   index=0;
   score=0;
   mistakes=0;
+  totalMistakes=0;
   locked=false;
   revealed=new Set();
   const hintBaseCount=selectedStage===0?nonblankLines().length:poemWordCount(currentPoem);
@@ -1847,6 +1913,7 @@ function renderLineQuestion(){
           renderQuestion();
         },400);
       }else{
+        totalMistakes++;
         btn.disabled=true;
         $("feedback").textContent="Incorrect. Try another choice!";
         $("feedback").className="feedback bad";
@@ -1883,6 +1950,7 @@ function renderWordQuestion(){
           renderQuestion();
         },300);
       }else{
+        totalMistakes++;
         btn.disabled=true;
         $("feedback").textContent="Incorrect. Try another choice!";
         $("feedback").className="feedback bad";
@@ -1914,7 +1982,9 @@ function submitLetter(){
     renderPoem();updateProgress();updatePoemStats();
     setTimeout(()=>{index++;renderQuestion();},350);
   }else{
-    mistakes++;$("letterInput").value="";
+    mistakes++;
+    totalMistakes++;
+    $("letterInput").value="";
     $("feedback").textContent=`Incorrect! Try again. ${3-mistakes} attempt${3-mistakes===1?"":"s"} left.`;
     $("feedback").className="feedback bad";
     if(mistakes>=3)failChallenge("You used all three attempts on this word.");else $("letterInput").focus();
@@ -1933,14 +2003,37 @@ function disableChoices(){
   });
 }
 
+function launchConfetti(){
+  const layer=$("confettiLayer");
+  const colors=["#f3c969","#a78bfa","#65d6a2","#ff8585","#65c9e8","#f5f2ff"];
+  layer.innerHTML="";
+  layer.classList.remove("hidden");
+  const count=150;
+  for(let i=0;i<count;i++){
+    const piece=document.createElement("span");
+    piece.className="confetti-piece";
+    piece.style.setProperty("--x",(Math.random()*100)+"vw");
+    piece.style.setProperty("--w",(5+Math.random()*7)+"px");
+    piece.style.setProperty("--h",(8+Math.random()*10)+"px");
+    piece.style.setProperty("--c",colors[Math.floor(Math.random()*colors.length)]);
+    piece.style.setProperty("--duration",(2.5+Math.random()*2.2)+"s");
+    piece.style.setProperty("--delay",(Math.random()*0.65)+"s");
+    piece.style.setProperty("--drift",((Math.random()-.5)*240)+"px");
+    piece.style.setProperty("--spin",(Math.random()*1080-540)+"deg");
+    layer.appendChild(piece);
+  }
+  window.setTimeout(()=>{
+    layer.classList.add("hidden");
+    layer.innerHTML="";
+  },5600);
+}
+
 function finishActivity(){
   $("hintButton").disabled=true;
-  let total=0;
-
-  total=items.length;
-
+  const total=items.length;
   const percentage=total?Math.round(score/total*100):100;
   const gained=Math.max(5,Math.round(percentage/10)*5);
+  const perfectRun=totalMistakes===0&&hintsUsed===0;
 
   currentPoem.best[stage]=Math.max(currentPoem.best[stage]??0,percentage);
   currentPoem.xp+=gained;
@@ -1949,17 +2042,26 @@ function finishActivity(){
   saveData();
 
   $("progressBar").style.width="100%";
-  $("resultText").textContent=percentage===100
-    ?"Flawless! You've mastered this challenge."
-    :"Challenge complete! Keep practising to master it.";
+  $("resultHeading").textContent=perfectRun
+    ?"🎉 Congratulations! Perfect challenge!"
+    :"🏆 Challenge Complete!";
+  $("resultText").textContent=perfectRun
+    ?"No mistakes and no hints — a flawless run. You earned your celebration!"
+    :"Well done for finishing. Keep practising and aim for a mistake-free, hint-free run next time.";
   $("resultScore").textContent=percentage+"%";
+  $("resultCorrect").textContent=score+" / "+total;
+  $("resultMistakes").textContent=String(totalMistakes);
+  $("resultHints").textContent=String(hintsUsed);
   $("resultXp").textContent="+"+gained;
 
   show("result");
+  if(perfectRun)launchConfetti();
   renderHome();
 }
 
 function backToActivities(){
+  $("confettiLayer").classList.add("hidden");
+  $("confettiLayer").innerHTML="";
   $("failureOverlay").classList.add("hidden");
   updatePoemStats();
   show("activities");
@@ -2024,6 +2126,8 @@ $("backActivities").addEventListener("click",backToActivities);
 $("resultBack").addEventListener("click",backToActivities);
 
 $("tryAgain").addEventListener("click",()=>{
+  $("confettiLayer").classList.add("hidden");
+  $("confettiLayer").innerHTML="";
   startActivity(lastStage,lastDifficulty);
 });
 
@@ -2267,3 +2371,4 @@ show("welcome");
 </script>
 </body>
 </html>
+```[cite: 3]
