@@ -1,4 +1,4 @@
-const CACHE_NAME = 'poetry-quest-v1';
+const CACHE_NAME = 'poetry-quest-v2';
 const APP_SHELL = [
   './',
   './index.html',
