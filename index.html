@@ -1,0 +1,1387 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Poetry Quest</title>
+<style>
+:root {
+  --bg:#10131d;
+  --panel:#1b2030;
+  --panel2:#242b3e;
+  --text:#f1f2f8;
+  --muted:#a5adc1;
+  --gold:#f3c969;
+  --purple:#a78bfa;
+  --green:#65d6a2;
+  --red:#ff8585;
+  --border:#343d55;
+  --primary-bg:#6552a5; --primary-border:#8871d5; --primary-text:#ffffff;
+}
+* { box-sizing:border-box; }
+body {
+  margin:0;
+  padding:24px 14px 50px;
+  background:radial-gradient(circle at top,#252442,#10131d 55%);
+  color:var(--text);
+  font-family:system-ui,Arial,sans-serif;
+}
+main { max-width:850px; margin:auto; }
+header { text-align:center; margin:10px 0 25px; }
+header h1 {
+  font-size:clamp(2rem,6vw,3rem);
+  margin:0;
+  color:var(--gold);
+}
+header p { color:var(--muted); }
+.panel {
+  background:var(--panel);
+  border:1px solid var(--border);
+  border-radius:18px;
+  padding:20px;
+  margin:15px 0;
+  box-shadow:0 10px 30px #0003;
+}
+h2,h3 { margin-top:0; }
+button,input,textarea { font:inherit; }
+button {
+  border:1px solid var(--border);
+  border-radius:11px;
+  background:var(--panel2);
+  color:var(--text);
+  padding:11px 15px;
+  cursor:pointer;
+  transition:.15s;
+}
+button:hover:not(:disabled) {
+  border-color:var(--gold);
+  transform:translateY(-1px);
+}
+button:disabled { opacity:.45; cursor:not-allowed; }
+.primary { background:var(--primary-bg); border-color:var(--primary-border); color:var(--primary-text); }
+.gold { background:#6a5424; border-color:#a88942; }
+.danger { color:#ffaaaa; }
+input,textarea {
+  width:100%;
+  background:#111622;
+  color:var(--text);
+  border:1px solid var(--border);
+  border-radius:10px;
+  padding:12px;
+  margin:7px 0 13px;
+}
+textarea { min-height:130px; resize:vertical; }
+label { font-weight:650; }
+.small { font-size:.88rem; color:var(--muted); }
+.row {
+  display:flex;
+  gap:10px;
+  flex-wrap:wrap;
+  align-items:center;
+}
+.row>* { flex:1; }
+.stats { display:flex; gap:10px; flex-wrap:wrap; margin:12px 0; }
+.stat {
+  flex:1;
+  min-width:100px;
+  background:var(--panel2);
+  padding:12px;
+  border-radius:12px;
+  text-align:center;
+}
+.stat strong {
+  display:block;
+  color:var(--gold);
+  font-size:1.25rem;
+}
+.progress {
+  height:9px;
+  background:#0c1019;
+  border-radius:20px;
+  overflow:hidden;
+  margin:12px 0;
+}
+.progress div {
+  height:100%;
+  width:0;
+  background:linear-gradient(90deg,var(--purple),var(--gold));
+  transition:width .2s;
+}
+.poem {
+  white-space:pre-wrap;
+  overflow-wrap:anywhere;
+  background:#111622;
+  border:1px solid var(--border);
+  border-radius:13px;
+  padding:17px;
+  line-height:1.9;
+  font-family:Georgia,serif;
+  font-size:1.08rem;
+  min-height:65px;
+}
+.revealed { color:var(--green); }
+.choices {
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:10px;
+  margin-top:14px;
+}
+.choices button { text-align:left; min-height:54px; }
+.feedback {
+  min-height:25px;
+  margin:12px 0;
+  font-weight:650;
+}
+.good { color:var(--green); }
+.bad { color:var(--red); }
+.menu-grid {
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:12px;
+}
+.activity-card { text-align:left; padding:16px; }
+.activity-card strong {
+  display:block;
+  color:var(--gold);
+  margin-bottom:5px;
+}
+.activity-card span { font-size:.88rem; color:var(--muted); }
+.difficulty-options { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; margin:14px 0; }
+.difficulty-options button { text-align:left; }
+.difficulty-options button.selected { border-color:var(--gold); box-shadow:0 0 0 2px color-mix(in srgb,var(--gold) 20%,transparent); background:var(--accent-soft); }
+.difficulty-options strong { display:block; color:var(--gold); }
+.difficulty-options span { display:block; color:var(--muted); font-size:.84rem; margin-top:4px; }
+.blank-word { color:var(--gold); letter-spacing:2px; white-space:nowrap; }
+.hidden { display:none!important; }
+
+.poem-list { display:grid; gap:10px; }
+.poem-tools { display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin:12px 0; }
+.poem-tools select { flex:1; min-width:160px; background:#111622; color:var(--text); border:1px solid var(--border); border-radius:10px; padding:10px; }
+.poem-entry-main { min-width:0; flex:1; }
+.poem-entry-title { font-weight:700; }
+.poem-progress { height:7px; background:#0c1019; border-radius:20px; overflow:hidden; margin-top:8px; }
+.poem-progress div { height:100%; background:linear-gradient(90deg,var(--purple),var(--gold)); }
+.poem-reading { white-space:pre-wrap; overflow-wrap:anywhere; background:#111622; border:1px solid var(--border); border-radius:13px; padding:17px; line-height:1.9; font-family:Georgia,serif; font-size:1.08rem; margin:12px 0 12px; }
+.listen-controls { display:flex; gap:9px; flex-wrap:wrap; align-items:center; margin:0 0 18px; }
+.listen-status { color:var(--muted); font-size:.88rem; }
+.listen-settings { display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin:0 0 12px; }
+.listen-setting { display:flex; align-items:center; gap:6px; min-width:0; }
+.listen-setting label { color:var(--muted); font-size:.82rem; white-space:nowrap; }
+.listen-setting select { max-width:min(48vw,260px); background:var(--panel2); color:var(--text); border:1px solid var(--border); border-radius:999px; padding:7px 11px; font:inherit; font-size:.82rem; min-height:34px; }
+.listen-setting select:focus { outline:2px solid var(--gold); outline-offset:1px; }
+.listen-setting .small { display:none; }
+.add-form { margin-top:12px; }
+
+.poem-entry {
+  background:var(--panel2);
+  padding:13px;
+  border-radius:12px;
+  display:flex;
+  gap:10px;
+  align-items:center;
+  justify-content:space-between;
+}
+.word-input { max-width:180px; }
+.line-inputs {
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px;
+  margin:12px 0;
+}
+.line-inputs input {
+  width:55px;
+  text-align:center;
+  margin:0;
+}
+.failure-overlay {
+  position:fixed;
+  inset:0;
+  z-index:10;
+  background:#080a10dd;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:18px;
+}
+.failure-box {
+  width:min(420px,100%);
+  background:var(--panel);
+  border:1px solid var(--red);
+  border-radius:20px;
+  padding:28px;
+  text-align:center;
+  box-shadow:0 15px 60px #0009;
+}
+.failure-box h2 { color:var(--red); }
+.failure-box p { color:var(--muted); line-height:1.6; }
+.failure-actions {
+  display:flex;
+  gap:10px;
+  margin-top:20px;
+}
+.failure-actions button { flex:1; }
+@media(max-width:520px) {
+  .choices,.menu-grid { grid-template-columns:1fr; }
+  .panel { padding:15px; }
+  .poem-entry { align-items:flex-start; flex-direction:column; }
+}
+
+
+/* Appearance modes and accent palettes */
+:root { color-scheme:dark; --accent-soft:#3b3428; --field-bg:#111622; --track-bg:#0c1019; --body-bg:radial-gradient(circle at top,#252442,#10131d 55%); }
+body { background:var(--body-bg); }
+body[data-mode="light"] {
+  color-scheme:light;
+  --bg:#f4f5fa; --panel:#ffffff; --panel2:#edf0f8; --text:#25283a;
+  --muted:#687087; --border:#d7dbea; --field-bg:#f8f9fd; --track-bg:#e1e5ef;
+  --body-bg:radial-gradient(circle at top,#ffffff,#edf0f8 65%);
+  --accent-soft:#f0eaff;
+}
+/* Violet uses lavender accents instead of the default gold. */
+body[data-palette="violet"] {
+  --gold:#c4a7ff; --purple:#9275e8; --green:#65d6a2; --red:#ff8585;
+  --accent-soft:#39304f; --primary-bg:#59428f; --primary-border:#9275e8; --primary-text:#ffffff;
+}
+body[data-mode="light"][data-palette="violet"] {
+  --gold:#7654c5; --purple:#9275e8; --accent-soft:#eee8fc;
+  --primary-bg:#e9e1fb; --primary-border:#9275e8; --primary-text:#38265f;
+}
+body[data-palette="ocean"] { --gold:#55b9d5; --purple:#658be8; --green:#35a985; --red:#df626f; --primary-bg:#285c83; --primary-border:#55b9d5; --primary-text:#ffffff; }
+body[data-palette="forest"] { --gold:#83c58c; --purple:#6ba9a0; --green:#45a77b; --red:#d96b70; --primary-bg:#315e45; --primary-border:#83c58c; --primary-text:#ffffff; }
+body[data-palette="rose"] { --gold:#e88eae; --purple:#ad83d8; --green:#55b995; --red:#df667a; --primary-bg:#874b70; --primary-border:#e88eae; --primary-text:#ffffff; }
+body[data-palette="amber"] { --gold:#e9ad55; --purple:#c18b55; --green:#68b68b; --red:#d86b5d; --primary-bg:#805323; --primary-border:#e9ad55; --primary-text:#ffffff; }
+/* Red: rich crimson accents with a charcoal or soft ivory base. */
+body[data-palette="red"] {
+  --gold:#f07878; --purple:#c65b68; --green:#78b89a; --red:#ff7777;
+  --accent-soft:#4b2930; --primary-bg:#842f3c; --primary-border:#e36b78; --primary-text:#fff4f4;
+  --panel:#2b2024; --panel2:#39272d; --border:#68414a;
+  --text:#f5e9eb; --muted:#c5aeb3; --field-bg:#21191c; --track-bg:#1a1417;
+  --body-bg:radial-gradient(ellipse at top,#512b35 0%,#1d171b 72%);
+}
+body[data-mode="light"][data-palette="red"] {
+  --gold:#a93648; --purple:#b54d60; --green:#43896c; --red:#b9364d;
+  --accent-soft:#f7e3e6; --primary-bg:#a83d50; --primary-border:#c75a6b; --primary-text:#ffffff;
+  --panel:#fff7f7; --panel2:#f4e8ea; --border:#e2c6cb;
+  --text:#38252a; --muted:#795e64; --field-bg:#fffafa; --track-bg:#eadadd;
+  --body-bg:radial-gradient(circle at top,#fffafa,#f3e7e9 70%);
+}
+body[data-palette="black"] {
+  --gold:#e5e7eb; --purple:#aeb4bf; --green:#c4c9d1; --red:#d2a7a7;
+  --accent-soft:#35383e; --primary-bg:#34383f; --primary-border:#aeb4bf; --primary-text:#ffffff;
+  --panel:#202226; --panel2:#2b2e33; --border:#484c54;
+  --text:#f1f2f4; --muted:#b1b5bd; --field-bg:#191b1f; --track-bg:#111316;
+  --body-bg:radial-gradient(ellipse at top,#303238 0%,#151619 70%);
+}
+body[data-mode="light"][data-palette="black"] {
+  --gold:#34383f; --purple:#555b65; --green:#626a72; --red:#925f5f;
+  --accent-soft:#e5e7ea; --primary-bg:#34383f; --primary-border:#555b65; --primary-text:#ffffff;
+  --panel:#f2f3f5; --panel2:#e5e7eb; --border:#c6c9cf;
+  --text:#24272c; --muted:#626872; --field-bg:#ffffff; --track-bg:#dfe2e6;
+  --body-bg:radial-gradient(circle at top,#ffffff,#e7e9ed 68%);
+}
+body[data-mode="light"] header h1 { color:var(--gold); }
+body[data-mode="light"] button { background:var(--panel2); color:var(--text); }
+body[data-mode="light"] .primary { background:var(--primary-bg); border-color:var(--primary-border); color:var(--primary-text); }
+body[data-mode="light"] .gold { background:color-mix(in srgb,var(--gold) 20%,white); border-color:var(--gold); }
+body[data-mode="light"] input, body[data-mode="light"] textarea,
+body[data-mode="light"] .poem, body[data-mode="light"] .poem-reading,
+body[data-mode="light"] .poem-tools select { background:var(--field-bg); color:var(--text); }
+body[data-mode="light"] .progress, body[data-mode="light"] .poem-progress { background:var(--track-bg); }
+body[data-mode="light"] .difficulty-options button.selected { background:var(--accent-soft); }
+body[data-mode="light"] .failure-overlay { background:#25283a88; }
+body[data-mode="light"] .failure-box { background:var(--panel); }
+body[data-mode="light"] .listen-setting select { background:var(--panel2); color:var(--text); }
+.appearance-controls { display:flex; justify-content:center; align-items:center; gap:9px; flex-wrap:wrap; margin:14px auto 0; }
+.appearance-controls button, .appearance-controls select { font-size:.88rem; padding:8px 12px; border-radius:999px; }
+.appearance-controls select { background:var(--panel2); color:var(--text); border:1px solid var(--border); }
+.theme-picker-label { color:var(--muted); font-size:.88rem; font-weight:600; }
+/* Vintage: aged paper, ink, muted brass and old-library colours */
+body[data-palette="vintage"] {
+  --gold:#c7a66a; --purple:#a58b68; --green:#91a184; --red:#c47d70;
+  --accent-soft:#453b2d; --primary-bg:#655033; --primary-border:#c7a66a; --primary-text:#fff3dc;
+  --panel:#29251f; --panel2:#373027; --border:#62543e;
+  --text:#eee4d1; --muted:#b9aa91; --field-bg:#211e19; --track-bg:#191713;
+  --body-bg:radial-gradient(ellipse at top,#403626 0%,#211e19 68%);
+  font-family:Georgia,"Times New Roman",serif;
+}
+body[data-palette="vintage"] header h1,
+body[data-palette="vintage"] h2,
+body[data-palette="vintage"] h3 { font-family:Georgia,"Times New Roman",serif; letter-spacing:.035em; }
+body[data-palette="vintage"] .panel {
+  border-style:double; border-width:3px; box-shadow:0 10px 28px #09070466;
+}
+body[data-palette="vintage"] .poem,
+body[data-palette="vintage"] .poem-reading {
+  font-family:Georgia,"Times New Roman",serif; line-height:2;
+  border-color:#786747;
+}
+body[data-mode="light"][data-palette="vintage"] {
+  --gold:#8b6936; --purple:#927b5b; --green:#637b5d; --red:#a65348;
+  --accent-soft:#e8dcc3; --primary-bg:#e8dcc3; --primary-border:#927b5b; --primary-text:#392f22;
+  --panel:#f5eedf; --panel2:#e9dfca;
+  --border:#c7b895; --text:#392f22; --muted:#796c58;
+  --field-bg:#fbf6e9; --track-bg:#dfd3b9;
+  --body-bg:repeating-linear-gradient(0deg,#f3ecd9 0px,#f3ecd9 2px,#f0e8d4 3px,#f3ecd9 5px);
+}
+body[data-mode="light"][data-palette="vintage"] .panel {
+  box-shadow:0 8px 22px #6c57301c;
+}
+body[data-mode="light"][data-palette="vintage"] .poem,
+body[data-mode="light"][data-palette="vintage"] .poem-reading,
+body[data-mode="light"][data-palette="vintage"] .poem-entry,
+body[data-mode="light"][data-palette="vintage"] .stat { background:#f8f1e2; }
+.wallpaper-controls { display:flex; justify-content:center; align-items:center; gap:8px; flex-wrap:wrap; width:100%; }
+.wallpaper-controls button { font-size:.82rem; padding:7px 11px; }
+.wallpaper-controls .small { flex-basis:100%; text-align:center; }
+body[data-wallpaper="true"] { background-image:linear-gradient(#10131dcc,#10131dcc),var(--wallpaper-image); background-size:cover; background-position:center; background-attachment:fixed; background-repeat:no-repeat; }
+body[data-mode="light"][data-wallpaper="true"] { background-image:linear-gradient(#f4f5faad,#f4f5faad),var(--wallpaper-image); }
+body[data-wallpaper="true"] .panel { background:color-mix(in srgb,var(--panel) 90%,transparent); backdrop-filter:blur(10px); }
+body[data-wallpaper="true"] .poem, body[data-wallpaper="true"] .poem-reading,
+body[data-wallpaper="true"] .poem-entry, body[data-wallpaper="true"] .stat { background:color-mix(in srgb,var(--panel2) 92%,transparent); }
+
+
+/* Responsive layout: phones, tablets and touch devices (iOS + Android) */
+html { min-width:320px; -webkit-text-size-adjust:100%; text-size-adjust:100%; }
+body { min-height:100vh; min-height:100dvh; padding-top:max(18px,env(safe-area-inset-top)); padding-right:max(12px,env(safe-area-inset-right)); padding-bottom:max(36px,env(safe-area-inset-bottom)); padding-left:max(12px,env(safe-area-inset-left)); }
+main { width:100%; min-width:0; }
+.panel,.poem-entry,.failure-box { min-width:0; }
+button,select,input { max-width:100%; }
+button { min-height:44px; touch-action:manipulation; -webkit-tap-highlight-color:transparent; }
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible { outline:2px solid var(--gold); outline-offset:2px; }
+input,textarea,select { max-width:100%; -webkit-appearance:none; appearance:none; }
+textarea { overflow-wrap:anywhere; }
+.poem,.poem-reading { overflow-wrap:anywhere; word-break:normal; }
+.poem-entry-main,.row > *, .listen-setting { min-width:0; }
+.poem-entry button { flex:0 1 auto; }
+.poem-tools select,.listen-setting select { min-width:0; }
+.line-inputs input { flex:0 0 55px; }
+@media (min-width:521px) and (max-width:900px) { body { padding:22px 20px 42px; } main { max-width:760px; } .panel { padding:18px; } }
+@media (max-width:520px) {
+ body { padding:max(12px,env(safe-area-inset-top)) 10px max(28px,env(safe-area-inset-bottom)); }
+ main { width:100%; } header { margin:6px 0 18px; } header h1 { font-size:clamp(1.8rem,9vw,2.45rem); } header p { font-size:.92rem; line-height:1.45; }
+ .panel { padding:14px; border-radius:15px; margin:12px 0; } .row { gap:8px; } .row > * { flex:1 1 100%; }
+ .stats { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:7px; } .stat { min-width:0; padding:10px 5px; font-size:.82rem; } .stat strong { font-size:1.12rem; }
+ .appearance-controls { gap:7px; } .appearance-controls button,.appearance-controls select { font-size:.84rem; padding:9px 11px; }
+ .wallpaper-controls { gap:7px; } .wallpaper-controls button { flex:1 1 42%; } .wallpaper-controls .small { flex-basis:100%; }
+ .poem-tools { align-items:stretch; } .poem-tools select { flex-basis:100%; width:100%; }
+ .poem-entry { align-items:stretch; flex-direction:column; } .poem-entry > .row { width:100%; } .poem-entry > .row > * { flex:1 1 0; min-width:0; }
+ .choices,.menu-grid,.difficulty-options { grid-template-columns:minmax(0,1fr); } .choices button,.activity-card,.difficulty-options button { min-height:50px; }
+ .listen-controls button { flex:1 1 42%; } .listen-settings { align-items:stretch; } .listen-setting { flex:1 1 100%; justify-content:space-between; } .listen-setting select { max-width:68%; font-size:16px; min-height:40px; }
+ .word-input { max-width:100%; } .line-inputs { gap:6px; } .line-inputs input { flex-basis:42px; width:42px; min-width:0; padding:10px 4px; }
+ .failure-box { padding:22px 16px; } .failure-actions { flex-direction:column; } button { padding:11px 12px; }
+ input,textarea,select { font-size:16px; }
+}
+@media (max-width:360px) { body { padding-left:8px; padding-right:8px; } .panel { padding:11px; } .stat { font-size:.76rem; } .appearance-controls { flex-direction:column; } .appearance-controls > * { max-width:100%; } .line-inputs input { flex-basis:36px; width:36px; } }
+@media (max-height:500px) and (orientation:landscape) { body { padding-top:10px; padding-bottom:18px; } header { margin:4px 0 12px; } .failure-overlay { overflow-y:auto; align-items:flex-start; } }
+
+</style>
+
+<meta name="description" content="A personal poetry memorisation and practice app.">
+<meta name="theme-color" content="#10131d">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Poetry Quest">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+
+</head>
+<body>
+<main>
+<header>
+  <h1>⚔ Poetry Quest</h1>
+  <p>Train your memory. Master the words. Claim your title.</p>
+  <div class="appearance-controls" aria-label="Appearance settings">
+    <button id="themeModeToggle" type="button" aria-pressed="false">☀ Light mode</button>
+    <label class="theme-picker-label" for="colorTheme">Theme</label>
+    <select id="colorTheme" aria-label="Color theme">
+      <option value="violet">Violet</option>
+      <option value="ocean">Ocean</option>
+      <option value="forest">Forest</option>
+      <option value="rose">Rose</option>
+      <option value="amber">Amber</option>
+      <option value="vintage">Vintage</option>
+      <option value="black">Black &amp; White</option>
+      <option value="red">Red</option>
+    </select>
+    <div class="wallpaper-controls">
+      <input id="wallpaperUpload" type="file" accept="image/*" hidden>
+      <button id="uploadWallpaper" type="button">▧ Upload wallpaper</button>
+      <button id="removeWallpaper" type="button" class="hidden">Remove wallpaper</button>
+      <span id="wallpaperStatus" class="small" aria-live="polite">Make it yours.</span>
+    </div>
+  </div>
+</header>
+
+<section id="home">
+  <div class="panel">
+    <div class="stats">
+      <div class="stat"><strong id="xp">0</strong>XP</div>
+      <div class="stat"><strong id="level">1</strong>Level</div>
+      <div class="stat"><strong id="mastered">0</strong>Mastered</div>
+    </div>
+    <h3>Overall memorisation progress</h3>
+    <div class="row"><strong id="overallPercent">0%</strong><span class="small" id="overallCount">0 / 0 words learned</span></div>
+    <div class="progress"><div id="overallBar"></div></div>
+    <p class="small">Your level is based on words learned across all your poems. Progress is saved automatically in this browser.</p>
+  </div>
+
+  <div class="panel">
+    <div class="row"><h2>📜 Your Poems</h2><button class="primary" id="showAddPoem">＋ Add a Poem</button></div>
+    <div class="poem-tools">
+      <label for="poemFilter">Find poems:</label>
+      <select id="poemFilter" aria-label="Filter poems">
+        <option value="all">All poems</option><option value="untouched">Untouched</option>
+        <option value="progress">In progress</option><option value="completed">Completed</option>
+      </select>
+    </div>
+    <div id="poemList" class="poem-list"></div>
+    <div id="addPoemForm" class="panel add-form hidden">
+      <h3>Add a new poem</h3>
+      <label for="poemTitle">Poem title</label><input id="poemTitle" placeholder="Enter the title">
+      <label for="poetName">Poet (optional)</label><input id="poetName" placeholder="Enter the poet's name">
+      <label for="poemText">Poem</label><textarea id="poemText" placeholder="Paste your poem here. Keep the line breaks!"></textarea>
+      <div class="row"><button class="primary" id="addPoem">Save Poem</button><button id="cancelAddPoem">Cancel</button></div>
+      <p id="addFeedback" class="feedback" aria-live="polite"></p>
+    </div>
+    <div id="editPoemForm" class="panel add-form hidden">
+      <h3>Edit poem</h3>
+      <p class="small">Correct the title, poet, or poem text. Changing the poem text resets its memorisation progress and activity scores, but keeps earned XP.</p>
+      <label for="editPoemTitle">Poem title</label><input id="editPoemTitle" placeholder="Enter the title">
+      <label for="editPoetName">Poet (optional)</label><input id="editPoetName" placeholder="Enter the poet's name">
+      <label for="editPoemText">Poem</label><textarea id="editPoemText" placeholder="Edit your poem here. Keep the line breaks!"></textarea>
+      <div class="row"><button class="primary" id="savePoemEdit">Save Changes</button><button id="cancelPoemEdit">Cancel</button></div>
+      <p id="editFeedback" class="feedback" aria-live="polite"></p>
+    </div>
+  </div>
+</section>
+
+<section id="activities" class="hidden">
+  <div class="panel">
+    <button id="backHome">← All Poems</button>
+    <h2 id="selectedTitle"></h2>
+    <div class="small" id="selectedPoet"></div>
+    <h3>Read the poem</h3><div id="fullPoem" class="poem-reading"></div>
+    <div class="listen-settings" aria-label="Reading settings">
+      <div class="listen-setting">
+        <label for="speechRate">Speed</label>
+        <select id="speechRate" aria-label="Reading speed">
+          <option value="0.5">0.5×</option><option value="0.6">0.6×</option>
+          <option value="0.7">0.7×</option><option value="0.8">0.8×</option>
+          <option value="0.9" selected>0.9×</option><option value="1">1.0×</option>
+          <option value="1.1">1.1×</option><option value="1.2">1.2×</option>
+          <option value="1.3">1.3×</option><option value="1.4">1.4×</option>
+          <option value="1.5">1.5×</option><option value="1.6">1.6×</option>
+          <option value="1.7">1.7×</option><option value="1.8">1.8×</option>
+          <option value="1.9">1.9×</option><option value="2">2.0×</option>
+        </select>
+      </div>
+      <div class="listen-setting">
+        <label for="speechVoice">Voice</label>
+        <select id="speechVoice" aria-label="Reading voice" title="Available voices depend on your browser and device"><option value="">Default voice</option></select>
+        <span class="small" id="voiceHelp">Available device voices</span>
+      </div>
+    </div>
+    <div class="listen-controls">
+      <button id="listenPoem" class="primary" type="button">🔊 Listen</button>
+      <button id="stopReading" type="button" disabled>■ Stop</button>
+      <span id="listenStatus" class="listen-status" aria-live="polite">Listen to the poem aloud.</span>
+    </div>
+    <div class="row"><strong id="poemProgressPercent">0%</strong><span class="small" id="poemProgressCount">0 / 0 words learned</span></div>
+    <div class="progress"><div id="poemProgressBar"></div></div>
+    <div class="stats">
+      <div class="stat"><strong id="poemXp">0</strong>XP earned</div>
+      <div class="stat"><strong id="bestScores">0/4</strong>Activities perfected</div>
+    </div>
+    <h3>Choose your challenge</h3>
+    <div class="menu-grid">
+      <button class="activity-card" data-stage="0">
+        <strong>Ⅰ. Line by Line</strong>
+        <span>Choose the correct next line. Four choices at a time.</span>
+      </button>
+      <button class="activity-card" data-stage="1">
+        <strong>Ⅱ. Word by Word</strong>
+        <span>Rebuild the poem one word at a time. Four choices.</span>
+      </button>
+      <button class="activity-card" data-stage="2">
+        <strong>Ⅲ. First Letter Challenge</strong>
+        <span>Choose a difficulty. Random words are hidden; recall their first letters.</span>
+      </button>
+      <button class="activity-card" data-stage="3">
+        <strong>Ⅳ. Ultimate Recall</strong>
+        <span>Every word is hidden. Recall first letters one word at a time.</span>
+      </button>
+    </div>
+    <div id="difficultyPanel" class="panel hidden">
+      <h3>Choose your difficulty</h3>
+      <p class="small">The selected percentage determines how many words are hidden. A fresh random set is chosen whenever you start or restart.</p>
+      <div class="difficulty-options">
+        <button type="button" data-difficulty="easy" class="selected"><strong>Easy · 25% hidden</strong><span>75% of the words stay visible.</span></button>
+        <button type="button" data-difficulty="medium"><strong>Medium · 50% hidden</strong><span>Half the words stay visible.</span></button>
+        <button type="button" data-difficulty="hard"><strong>Hard · 75% hidden</strong><span>Only 25% stay visible.</span></button>
+        <button type="button" data-difficulty="expert"><strong>Expert · 90% hidden</strong><span>Only 10% stay visible.</span></button>
+      </div>
+      <div class="row">
+        <button id="startFirstLetter" class="primary">Start challenge</button>
+        <button id="cancelDifficulty">Cancel</button>
+      </div>
+    </div>
+    <p class="small">You can attempt the activities in any order.</p>
+  </div>
+</section>
+
+<section id="game" class="hidden">
+  <div class="panel">
+    <div class="row">
+      <button id="backActivities">← Challenges</button>
+      <div style="text-align:right;color:var(--gold)" id="stageName"></div>
+    </div>
+    <h2 id="gameTitle"></h2>
+    <div class="row">
+      <span class="small" id="counter"></span>
+      <span class="small" id="score" style="text-align:right"></span>
+    </div>
+    <div class="progress"><div id="progressBar"></div></div>
+
+    <h3>Your poem, so far</h3>
+    <div id="poemDisplay" class="poem"></div>
+
+    <div id="questionArea">
+      <h3 id="question"></h3>
+
+      <div id="choices" class="choices"></div>
+
+      <div id="typingArea" class="hidden">
+        <input id="letterInput" class="word-input"
+          maxlength="1" autocomplete="off"
+          placeholder="Type a letter" aria-label="Type a letter">
+        <button id="submitLetter" class="primary">Submit</button>
+      </div>
+
+
+      <p id="feedback" class="feedback" aria-live="polite"></p>
+    </div>
+  </div>
+</section>
+
+<section id="result" class="hidden">
+  <div class="panel" style="text-align:center">
+    <h2>🏆 Challenge Complete!</h2>
+    <p id="resultText"></p>
+    <div class="stats">
+      <div class="stat"><strong id="resultScore">0%</strong>Accuracy</div>
+      <div class="stat"><strong id="resultXp">0</strong>XP gained</div>
+    </div>
+    <button class="primary" id="resultBack">Back to challenges</button>
+    <button id="tryAgain">Try again</button>
+  </div>
+</section>
+</main>
+
+<div id="failureOverlay" class="failure-overlay hidden">
+  <div class="failure-box">
+    <h2>⚔ Challenge Failed</h2>
+    <p id="failureMessage">You ran out of attempts.</p>
+    <div class="failure-actions">
+      <button class="primary" id="failureRetry">Try Again</button>
+      <button id="failureLeave">Leave</button>
+    </div>
+  </div>
+</div>
+
+<script>
+"use strict";
+
+const STORAGE_KEY="poetry_quest_progressive_v6";
+const $=id=>document.getElementById(id);
+
+const shuffle=array=>{
+  const a=[...array];
+  for(let i=a.length-1;i>0;i--){
+    const j=Math.floor(Math.random()*(i+1));
+    [a[i],a[j]]=[a[j],a[i]];
+  }
+  return a;
+};
+
+const firstLetter=word=>{
+  const match=word.match(/[\p{L}\p{N}]/u);
+  return match?match[0].toLocaleLowerCase():"";
+};
+
+const DIFFICULTIES={easy:0.25,medium:0.50,hard:0.75,expert:0.90};
+
+const escapeHTML=value=>String(value).replace(/[&<>"']/g,c=>({
+  "&":"&amp;",
+  "<":"&lt;",
+  ">":"&gt;",
+  '"':"&quot;",
+  "'":"&#39;"
+}[c]));
+
+let data=loadData();
+let currentPoem=null;
+let editingPoemId=null;
+let stage=0;
+let lastStage=0;
+let items=[];
+let index=0;
+let score=0;
+let revealed=new Set();
+let mistakes=0;
+let locked=false;
+let selectedDifficulty="easy";
+let lastDifficulty="easy";
+let poemUtterance=null;
+
+function loadData(){
+  try{
+    const saved=JSON.parse(localStorage.getItem(STORAGE_KEY));
+    if(saved&&Array.isArray(saved.poems)){
+      saved.poems.forEach(p=>{
+        p.best=Array.from({length:4},(_,i)=>p.best?.[i]??null);
+        p.xp=Number(p.xp)||0;
+        p.poet=typeof p.poet==="string"?p.poet:"";
+        p.learnedWords=Array.isArray(p.learnedWords)?p.learnedWords.filter(Number.isInteger):[];
+        p.openedAt=Number(p.openedAt)||0;
+      });
+      return {xp:Number(saved.xp)||0,poems:saved.poems};
+    }
+  }catch(error){}
+  return {xp:0,poems:[]};
+}
+
+function saveData(){
+  try{
+    localStorage.setItem(STORAGE_KEY,JSON.stringify(data));
+  }catch(error){
+    console.warn("Could not save progress.",error);
+  }
+}
+
+function show(section){
+  ["home","activities","game","result"].forEach(id=>{
+    $(id).classList.add("hidden");
+  });
+  $(section).classList.remove("hidden");
+}
+
+function poemWordCount(poem){return (poem.text.match(/\S+/g)||[]).filter(firstLetter).length;}
+function learnedCount(poem){return new Set(poem.learnedWords||[]).size;}
+function poemPercent(poem){const total=poemWordCount(poem);return total?Math.min(100,Math.round(learnedCount(poem)/total*100)):0;}
+function overallTotals(){
+  let learned=0,total=0;
+  data.poems.forEach(p=>{total+=poemWordCount(p);learned+=Math.min(poemWordCount(p),learnedCount(p));});
+  return {learned,total,percent:total?Math.round(learned/total*100):0};
+}
+function markLearned(indexes){
+  const set=new Set(currentPoem.learnedWords||[]);
+  indexes.forEach(i=>set.add(i));
+  currentPoem.learnedWords=[...set];saveData();
+}
+function updateStats(){
+  const t=overallTotals();
+  $("xp").textContent=data.xp;
+  $("level").textContent=1+Math.floor(t.learned/50);
+  $("mastered").textContent=data.poems.filter(p=>poemPercent(p)===100&&poemWordCount(p)>0).length;
+  $("overallPercent").textContent=t.percent+"%";
+  $("overallCount").textContent=`${t.learned} / ${t.total} words learned`;
+  $("overallBar").style.width=t.percent+"%";
+}
+function renderHome(){
+  updateStats();
+  const list=$("poemList");list.innerHTML="";
+  const filter=$("poemFilter").value;
+  const sorted=[...data.poems].sort((a,b)=>(b.openedAt||0)-(a.openedAt||0));
+  const visible=sorted.filter(p=>{
+    const pct=poemPercent(p);
+    if(filter==="untouched")return !p.openedAt;
+    if(filter==="progress")return !!p.openedAt&&pct<100;
+    if(filter==="completed")return pct===100&&poemWordCount(p)>0;
+    return true;
+  });
+  if(!visible.length){
+    const e=document.createElement("p");e.className="small";
+    e.textContent=data.poems.length?(filter==="untouched"?"You've opened every poem!":filter==="progress"?"No poems currently in progress.":"No completed poems yet."):"No poems yet. Add one to begin!";
+    list.append(e);return;
+  }
+  visible.forEach(p=>{
+    const entry=document.createElement("div");entry.className="poem-entry";
+    const info=document.createElement("div");info.className="poem-entry-main";
+    const title=document.createElement("div");title.className="poem-entry-title";title.textContent=p.title;
+    const poet=document.createElement("div");poet.className="small";poet.textContent=p.poet?`By ${p.poet}`:"";
+    const detail=document.createElement("div");detail.className="small";
+    const pct=poemPercent(p);
+    detail.textContent=!p.openedAt?"Untouched":pct===100?"Completed":`${pct}% memorised · ${learnedCount(p)}/${poemWordCount(p)} words`;
+    const bar=document.createElement("div");bar.className="poem-progress";
+    const fill=document.createElement("div");fill.style.width=pct+"%";bar.append(fill);
+    info.append(title,poet,detail,bar);
+    const buttons=document.createElement("div");buttons.className="row";
+    const open=document.createElement("button");open.className="primary";open.textContent="Open";open.addEventListener("click",()=>openPoem(p.id));
+    const edit=document.createElement("button");edit.textContent="Edit";edit.addEventListener("click",()=>beginEditPoem(p.id));
+    const remove=document.createElement("button");remove.className="danger";remove.textContent="Delete";
+    remove.addEventListener("click",()=>{if(confirm(`Delete "${p.title}" and its progress?`)){data.poems=data.poems.filter(x=>x.id!==p.id);saveData();renderHome();}});
+    buttons.append(open,edit,remove);entry.append(info,buttons);list.append(entry);
+  });
+}
+
+function availableSpeechVoices(){
+  if(!window.speechSynthesis)return [];
+  return window.speechSynthesis.getVoices().slice().sort((a,b)=>{
+    const lang=a.lang.localeCompare(b.lang);
+    return lang||a.name.localeCompare(b.name);
+  });
+}
+
+function populateSpeechVoices(){
+  const select=$("speechVoice");
+  if(!select)return;
+  const previous=select.value;
+  const voices=availableSpeechVoices();
+  select.innerHTML="";
+  const automatic=document.createElement("option");
+  automatic.value="";
+  automatic.textContent="Default browser voice";
+  select.append(automatic);
+  voices.forEach((voice,i)=>{
+    const option=document.createElement("option");
+    option.value=voice.voiceURI;
+    option.textContent=`${voice.name} (${voice.lang})${voice.default?" · default":""}`;
+    select.append(option);
+  });
+  if(voices.some(v=>v.voiceURI===previous))select.value=previous;
+  $("voiceHelp").textContent=voices.length
+    ? `${voices.length} voice${voices.length===1?"":"s"} available on this device.`
+    : "No voice list yet. Your browser may load voices shortly, or use its default voice.";
+}
+
+function selectedSpeechVoice(){
+  const uri=$("speechVoice")?.value;
+  if(!uri)return null;
+  return availableSpeechVoices().find(voice=>voice.voiceURI===uri)||null;
+}
+
+function updateListenControls(status){
+  const supported=!!(window.speechSynthesis&&window.SpeechSynthesisUtterance);
+  const button=$("listenPoem"),stop=$("stopReading");
+  if(!supported){button.disabled=true;stop.disabled=true;$("listenStatus").textContent="Text-to-speech is not supported in this browser.";return;}
+  button.disabled=false;
+  stop.disabled=!(window.speechSynthesis.speaking||window.speechSynthesis.pending||window.speechSynthesis.paused);
+  button.textContent=window.speechSynthesis.speaking&&!window.speechSynthesis.paused?"⏸ Pause":window.speechSynthesis.paused?"▶ Resume":"🔊 Listen";
+  if(status)$("listenStatus").textContent=status;
+}
+
+function stopPoemReading(){
+  if(window.speechSynthesis)window.speechSynthesis.cancel();
+  poemUtterance=null;
+  if($("listenPoem")){
+    $("listenPoem").textContent="🔊 Listen";
+    $("stopReading").disabled=true;
+    $("listenStatus").textContent="Listen to the poem aloud.";
+  }
+}
+
+function togglePoemReading(){
+  if(!window.speechSynthesis||!window.SpeechSynthesisUtterance){
+    updateListenControls("Sorry, this browser does not support text-to-speech.");return;
+  }
+  const synth=window.speechSynthesis;
+  if(synth.speaking&&!synth.paused){
+    synth.pause();updateListenControls("Paused.");return;
+  }
+  if(synth.paused){
+    synth.resume();updateListenControls("Reading the poem…");return;
+  }
+  synth.cancel();
+  poemUtterance=null;
+  const utterance=new SpeechSynthesisUtterance(currentPoem.text);
+  poemUtterance=utterance;
+  utterance.lang=document.documentElement.lang||"en-US";
+  utterance.rate=Number($("speechRate").value)||0.9;
+  const voice=selectedSpeechVoice();
+  if(voice){utterance.voice=voice;utterance.lang=voice.lang||utterance.lang;}
+  utterance.onstart=()=>{if(poemUtterance===utterance)updateListenControls("Reading the poem…");};
+  utterance.onend=()=>{if(poemUtterance!==utterance)return;poemUtterance=null;updateListenControls("Finished reading.");$("listenPoem").textContent="🔊 Listen again";};
+  utterance.onerror=event=>{if(poemUtterance!==utterance)return;poemUtterance=null;updateListenControls(event.error==="canceled"?"Reading stopped.":"Could not play the spoken poem in this browser.");$("listenPoem").textContent="🔊 Listen again";};
+  synth.speak(utterance);
+  updateListenControls("Starting…");
+}
+
+function addPoem(){
+  const title=$("poemTitle").value.trim(),text=$("poemText").value.replace(/\r/g,"").trim(),poet=$("poetName").value.trim();
+  if(!title||!text){$("addFeedback").textContent="Please enter both a title and a poem.";$("addFeedback").className="feedback bad";return;}
+  if(!(text.match(/\S+/g)||[]).some(firstLetter)){$("addFeedback").textContent="Please enter a poem containing at least one word.";$("addFeedback").className="feedback bad";return;}
+  data.poems.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2),title,text,poet,xp:0,best:[null,null,null,null],learnedWords:[],openedAt:0});
+  saveData();$("poemTitle").value="";$("poetName").value="";$("poemText").value="";
+  $("addFeedback").textContent="Poem added to your quest!";$("addFeedback").className="feedback good";
+  $("addPoemForm").classList.add("hidden");$("poemFilter").value="all";renderHome();
+}
+
+function beginEditPoem(id){
+  const poem=data.poems.find(p=>p.id===id);
+  if(!poem)return;
+  editingPoemId=id;
+  $("addPoemForm").classList.add("hidden");
+  $("editPoemTitle").value=poem.title;
+  $("editPoetName").value=poem.poet||"";
+  $("editPoemText").value=poem.text;
+  $("editFeedback").textContent="";
+  $("editFeedback").className="feedback";
+  $("editPoemForm").classList.remove("hidden");
+  $("editPoemForm").scrollIntoView({behavior:"smooth",block:"nearest"});
+  $("editPoemTitle").focus();
+}
+
+function savePoemEdit(){
+  const poem=data.poems.find(p=>p.id===editingPoemId);
+  if(!poem)return;
+  const title=$("editPoemTitle").value.trim();
+  const poet=$("editPoetName").value.trim();
+  const text=$("editPoemText").value.replace(/\r/g,"").trim();
+  const feedback=$("editFeedback");
+  if(!title||!text){
+    feedback.textContent="Please enter both a title and a poem.";
+    feedback.className="feedback bad";
+    return;
+  }
+  if(!(text.match(/\S+/g)||[]).some(firstLetter)){
+    feedback.textContent="Please enter a poem containing at least one word.";
+    feedback.className="feedback bad";
+    return;
+  }
+  const poemTextChanged=text!==poem.text;
+  poem.title=title;
+  poem.poet=poet;
+  poem.text=text;
+  if(poemTextChanged){
+    poem.learnedWords=[];
+    poem.best=[null,null,null,null];
+  }
+  saveData();
+  editingPoemId=null;
+  $("editPoemForm").classList.add("hidden");
+  $("poemFilter").value="all";
+  renderHome();
+  if(currentPoem&&currentPoem.id===poem.id){
+    currentPoem=poem;
+    $("selectedTitle").textContent=poem.title;
+    $("selectedPoet").textContent=poem.poet?`By ${poem.poet}`:"";
+    $("fullPoem").textContent=poem.text;
+    updatePoemStats();
+  }
+}
+
+function openPoem(id){
+  stopPoemReading();
+  currentPoem=data.poems.find(p=>p.id===id);if(!currentPoem)return;
+  currentPoem.best=Array.from({length:4},(_,i)=>currentPoem.best?.[i]??null);
+  currentPoem.openedAt=Date.now();if(!Array.isArray(currentPoem.learnedWords))currentPoem.learnedWords=[];
+  $("selectedTitle").textContent=currentPoem.title;
+  $("selectedPoet").textContent=currentPoem.poet?`By ${currentPoem.poet}`:"";
+  $("fullPoem").textContent=currentPoem.text;
+  updatePoemStats();saveData();show("activities");
+}
+
+function updatePoemStats(){
+  $("poemXp").textContent=currentPoem.xp;
+  $("bestScores").textContent=currentPoem.best.filter(x=>x===100).length+"/4";
+  const pct=poemPercent(currentPoem);
+  $("poemProgressPercent").textContent=pct+"%";
+  $("poemProgressCount").textContent=`${learnedCount(currentPoem)} / ${poemWordCount(currentPoem)} words learned`;
+  $("poemProgressBar").style.width=pct+"%";
+}
+
+function lines(){
+  return currentPoem.text.split("\n");
+}
+
+function tokens(){
+  return currentPoem.text.match(/\S+/g)||[];
+}
+
+function nonblankLines(){
+  return lines().map((line,i)=>line.trim()?i:-1).filter(i=>i>=0);
+}
+
+function lineTokenIndexes(lineIndex){
+  const ls=lines();
+  let start=0;
+
+  for(let i=0;i<lineIndex;i++){
+    start+=(ls[i].match(/\S+/g)||[]).length;
+  }
+
+  const count=(ls[lineIndex].match(/\S+/g)||[]).length;
+  return Array.from({length:count},(_,i)=>start+i);
+}
+
+function eligibleTokenIndexes(){
+  return tokens().map((word,i)=>firstLetter(word)?i:-1).filter(i=>i>=0);
+}
+
+function fourChoices(correct,all){
+  const pool=[...new Set(all.filter(x=>x!==correct))];
+  const choices=shuffle(pool).slice(0,3);
+  let n=1;
+
+  while(choices.length<3){
+    const filler="Alternative "+n++;
+    if(filler!==correct&&!choices.includes(filler)){
+      choices.push(filler);
+    }
+  }
+
+  return shuffle([correct,...choices]);
+}
+
+function startActivity(selectedStage,difficulty=lastDifficulty){
+  stopPoemReading();
+  stage=selectedStage;
+  lastStage=selectedStage;
+  index=0;
+  score=0;
+  mistakes=0;
+  locked=false;
+  revealed=new Set();
+
+  if(stage===0)items=nonblankLines();
+  if(stage===1)items=tokens().map((_,i)=>i);
+  if(stage===2){
+    lastDifficulty=DIFFICULTIES[difficulty]?difficulty:"easy";
+    const eligible=eligibleTokenIndexes();
+    const hiddenCount=eligible.length?Math.max(1,Math.ceil(eligible.length*DIFFICULTIES[lastDifficulty])):0;
+    const hidden=shuffle(eligible).slice(0,hiddenCount).sort((a,b)=>a-b);
+    items=hidden;
+    const hiddenSet=new Set(hidden);
+    eligible.forEach(tokenIndex=>{if(!hiddenSet.has(tokenIndex))revealed.add(tokenIndex);});
+    tokens().forEach((word,tokenIndex)=>{if(!firstLetter(word))revealed.add(tokenIndex);});
+  }
+  if(stage===3){
+    items=eligibleTokenIndexes();
+    tokens().forEach((word,i)=>{if(!firstLetter(word))revealed.add(i);});
+  }
+
+  const stageLabels=[
+    "Ⅰ · Line by Line",
+    "Ⅱ · Word by Word",
+    `Ⅲ · First Letter · ${lastDifficulty[0].toUpperCase()+lastDifficulty.slice(1)}`,
+    "Ⅳ · Ultimate Recall"
+  ];
+  $("stageName").textContent=stageLabels[stage];
+  $("gameTitle").textContent=currentPoem.title;
+  $("choices").classList.toggle("hidden",stage>=2);
+  $("typingArea").classList.toggle("hidden",stage!==2&&stage!==3);
+
+  $("difficultyPanel").classList.add("hidden");
+  $("failureOverlay").classList.add("hidden");
+  show("game");
+  renderQuestion();
+}
+
+/* Display only the words already earned.
+   No placeholders or hidden-word indicators are printed. */
+function renderPoem(){
+  let tokenIndex=0;
+  const output=lines().map(line=>{
+    const parts=line.match(/\s+|\S+/g)||[];
+    return parts.map(part=>{
+      if(/^\s+$/.test(part))return part;
+      const i=tokenIndex++;
+      if(revealed.has(i))return escapeHTML(part);
+      return "";
+    }).join("");
+  });
+  $("poemDisplay").innerHTML=output.join("\n");
+}
+
+function revealWord(tokenIndex){
+  revealed.add(tokenIndex);
+}
+
+function revealLine(lineIndex){
+  lineTokenIndexes(lineIndex).forEach(i=>revealed.add(i));
+}
+
+function updateProgress(){
+  $("counter").textContent=`Question ${Math.min(index+1,items.length)} of ${items.length}`;
+  $("score").textContent=`${score} correct`;
+  $("progressBar").style.width=
+    (items.length?Math.min(index/items.length*100,100):0)+"%";
+}
+
+function renderQuestion(){
+  renderPoem();
+  updateProgress();
+
+  $("feedback").textContent="";
+  $("feedback").className="feedback";
+  $("choices").innerHTML="";
+  $("letterInput").value="";
+  mistakes=0;
+  locked=false;
+
+  if(index>=items.length){
+    finishActivity();
+    return;
+  }
+
+  if(stage===0)renderLineQuestion();
+  if(stage===1)renderWordQuestion();
+  if(stage===2)renderLetterQuestion();
+  if(stage===3)renderUltimateQuestion();
+}
+
+function renderLineQuestion(){
+  const correct=lines()[items[index]].trim();
+  $("question").textContent="Which line comes next?";
+
+  const all=lines().filter(x=>x.trim()).map(x=>x.trim());
+
+  fourChoices(correct,all).forEach(choice=>{
+    const btn=document.createElement("button");
+    btn.textContent=choice;
+
+    btn.addEventListener("click",()=>{
+      if(locked||btn.disabled)return;
+
+      if(choice===correct){
+        locked=true;
+        score++;
+        revealLine(items[index]);
+        markLearned(lineTokenIndexes(items[index]).filter(i=>firstLetter(tokens()[i])));
+        disableChoices();
+
+        $("feedback").textContent="Correct! Line revealed.";
+        $("feedback").className="feedback good";
+
+        setTimeout(()=>{
+          index++;
+          renderQuestion();
+        },400);
+      }else{
+        btn.disabled=true;
+        $("feedback").textContent="Incorrect. Try another choice!";
+        $("feedback").className="feedback bad";
+      }
+    });
+
+    $("choices").append(btn);
+  });
+}
+
+function renderWordQuestion(){
+  const correct=tokens()[items[index]];
+  $("question").textContent="Which word belongs next?";
+
+  fourChoices(correct,tokens()).forEach(choice=>{
+    const btn=document.createElement("button");
+    btn.textContent=choice;
+
+    btn.addEventListener("click",()=>{
+      if(locked||btn.disabled)return;
+
+      if(choice===correct){
+        locked=true;
+        score++;
+        revealWord(items[index]);
+        markLearned([items[index]]);
+        disableChoices();
+
+        $("feedback").textContent="Correct! Word revealed.";
+        $("feedback").className="feedback good";
+
+        setTimeout(()=>{
+          index++;
+          renderQuestion();
+        },300);
+      }else{
+        btn.disabled=true;
+        $("feedback").textContent="Incorrect. Try another choice!";
+        $("feedback").className="feedback bad";
+      }
+    });
+
+    $("choices").append(btn);
+  });
+}
+
+/* Stage 3: randomly hidden subset. Stage 4: every word hidden.
+   Both reveal one complete word after its correct first letter is entered. */
+function renderLetterQuestion(){
+  $("question").textContent="Type the first letter of the next hidden word.";
+  $("letterInput").value="";$("letterInput").disabled=false;$("submitLetter").disabled=false;$("letterInput").focus();
+}
+function renderUltimateQuestion(){
+  $("question").textContent="Ultimate Recall: type the first letter of the next word. Only correctly recalled words will appear.";
+  $("letterInput").value="";$("letterInput").disabled=false;$("submitLetter").disabled=false;$("letterInput").focus();
+}
+function submitLetter(){
+  if((stage!==2&&stage!==3)||locked||index>=items.length)return;
+  const word=tokens()[items[index]],answer=$("letterInput").value.trim().toLocaleLowerCase();
+  if(!answer){$("feedback").textContent="Type a letter first.";$("feedback").className="feedback bad";return;}
+  if(answer===firstLetter(word)){
+    locked=true;score++;revealWord(items[index]);markLearned([items[index]]);
+    $("letterInput").disabled=true;$("submitLetter").disabled=true;
+    $("feedback").textContent="Correct! Word revealed.";$("feedback").className="feedback good";
+    renderPoem();updateProgress();updatePoemStats();
+    setTimeout(()=>{index++;renderQuestion();},350);
+  }else{
+    mistakes++;$("letterInput").value="";
+    $("feedback").textContent=`Incorrect! Try again. ${3-mistakes} attempt${3-mistakes===1?"":"s"} left.`;
+    $("feedback").className="feedback bad";
+    if(mistakes>=3)failChallenge("You used all three attempts on this word.");else $("letterInput").focus();
+  }
+}
+
+function failChallenge(message){
+  locked=true;
+  $("failureMessage").textContent=message+" You can restart the challenge or leave it.";
+  $("failureOverlay").classList.remove("hidden");
+}
+
+function disableChoices(){
+  $("choices").querySelectorAll("button").forEach(button=>{
+    button.disabled=true;
+  });
+}
+
+function finishActivity(){
+  let total=0;
+
+  total=items.length;
+
+  const percentage=total?Math.round(score/total*100):100;
+  const gained=Math.max(5,Math.round(percentage/10)*5);
+
+  currentPoem.best[stage]=Math.max(currentPoem.best[stage]??0,percentage);
+  currentPoem.xp+=gained;
+  data.xp+=gained;
+
+  saveData();
+
+  $("progressBar").style.width="100%";
+  $("resultText").textContent=percentage===100
+    ?"Flawless! You've mastered this challenge."
+    :"Challenge complete! Keep practising to master it.";
+  $("resultScore").textContent=percentage+"%";
+  $("resultXp").textContent="+"+gained;
+
+  show("result");
+  renderHome();
+}
+
+function backToActivities(){
+  $("failureOverlay").classList.add("hidden");
+  updatePoemStats();
+  show("activities");
+}
+
+$("listenPoem").addEventListener("click",togglePoemReading);
+$("stopReading").addEventListener("click",()=>{stopPoemReading();$("listenStatus").textContent="Stopped.";});
+$("speechRate").addEventListener("change",()=>{
+  if(window.speechSynthesis?.speaking||window.speechSynthesis?.paused){
+    $("listenStatus").textContent="Speed updated — it will apply the next time you press Listen.";
+  }
+});
+$("speechVoice").addEventListener("change",()=>{
+  if(window.speechSynthesis?.speaking||window.speechSynthesis?.paused){
+    $("listenStatus").textContent="Voice changed — it will apply the next time you press Listen.";
+  }
+});
+populateSpeechVoices();
+if(window.speechSynthesis){window.speechSynthesis.addEventListener?.("voiceschanged",populateSpeechVoices);}
+updateListenControls();
+
+$("addPoem").addEventListener("click",addPoem);
+$("showAddPoem").addEventListener("click",()=>{$("editPoemForm").classList.add("hidden");editingPoemId=null;$("addPoemForm").classList.remove("hidden");$("poemTitle").focus();});
+$("cancelAddPoem").addEventListener("click",()=>{$("addPoemForm").classList.add("hidden");$("addFeedback").textContent="";});
+$("savePoemEdit").addEventListener("click",savePoemEdit);
+$("cancelPoemEdit").addEventListener("click",()=>{
+  editingPoemId=null;
+  $("editPoemForm").classList.add("hidden");
+  $("editFeedback").textContent="";
+});
+$("poemFilter").addEventListener("change",renderHome);
+
+$("backHome").addEventListener("click",()=>{
+  stopPoemReading();
+  renderHome();
+  show("home");
+});
+
+$("backActivities").addEventListener("click",backToActivities);
+$("resultBack").addEventListener("click",backToActivities);
+
+$("tryAgain").addEventListener("click",()=>{
+  startActivity(lastStage,lastDifficulty);
+});
+
+$("submitLetter").addEventListener("click",submitLetter);
+
+$("letterInput").addEventListener("input",()=>{
+  if($("letterInput").value.trim().length===1)submitLetter();
+});
+$("letterInput").addEventListener("keydown",event=>{
+  if(event.key==="Enter")submitLetter();
+});
+
+$("startFirstLetter").addEventListener("click",()=>startActivity(2,selectedDifficulty));
+$("cancelDifficulty").addEventListener("click",()=>$("difficultyPanel").classList.add("hidden"));
+
+document.querySelectorAll("[data-difficulty]").forEach(button=>{
+  button.addEventListener("click",()=>{
+    selectedDifficulty=button.dataset.difficulty;
+    document.querySelectorAll("[data-difficulty]").forEach(option=>option.classList.toggle("selected",option===button));
+  });
+});
+
+$("failureRetry").addEventListener("click",()=>{
+  startActivity(lastStage,lastDifficulty);
+});
+
+$("failureLeave").addEventListener("click",backToActivities);
+
+document.querySelectorAll("[data-stage]").forEach(button=>{
+  button.addEventListener("click",()=>{
+    const selectedStage=Number(button.dataset.stage);
+    if(selectedStage===2){
+      selectedDifficulty="easy";
+      document.querySelectorAll("[data-difficulty]").forEach(option=>option.classList.toggle("selected",option.dataset.difficulty==="easy"));
+      $("difficultyPanel").classList.remove("hidden");
+      $("difficultyPanel").scrollIntoView({behavior:"smooth",block:"nearest"});
+    }else{
+      $("difficultyPanel").classList.add("hidden");
+      startActivity(selectedStage);
+    }
+  });
+});
+
+
+const APPEARANCE_KEY="poetry_quest_appearance_v1";
+function loadAppearance(){
+  try{
+    const saved=JSON.parse(localStorage.getItem(APPEARANCE_KEY))||{};
+    const validPalettes=["violet","ocean","forest","rose","amber","vintage","black","red"];
+    // Black & White is now the default; migrate the previous Vintage default.
+    const palette=saved.palette==="vintage"||saved.palette==="aesthetic"||!validPalettes.includes(saved.palette)
+      ?"black":saved.palette;
+    return {mode:saved.mode==="light"?"light":"dark",palette};
+  }catch(error){return {mode:"dark",palette:"black"};}
+}
+let appearance=loadAppearance();
+
+// User wallpapers are stored in IndexedDB so they survive page reloads without
+// filling localStorage with large image strings.
+const WALLPAPER_DB="poetry_quest_wallpaper_db";
+const WALLPAPER_STORE="wallpapers";
+let wallpaperObjectUrl=null;
+function openWallpaperDB(){
+  return new Promise((resolve,reject)=>{
+    if(!window.indexedDB){reject(new Error("Wallpaper storage is not supported in this browser."));return;}
+    const request=indexedDB.open(WALLPAPER_DB,1);
+    request.onupgradeneeded=()=>{
+      const db=request.result;
+      if(!db.objectStoreNames.contains(WALLPAPER_STORE))db.createObjectStore(WALLPAPER_STORE);
+    };
+    request.onsuccess=()=>resolve(request.result);
+    request.onerror=()=>reject(request.error||new Error("Could not open wallpaper storage."));
+  });
+}
+async function storeWallpaper(blob){
+  const db=await openWallpaperDB();
+  await new Promise((resolve,reject)=>{
+    const tx=db.transaction(WALLPAPER_STORE,"readwrite");
+    tx.objectStore(WALLPAPER_STORE).put(blob,"current");
+    tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error||new Error("Could not save wallpaper."));
+    tx.onabort=()=>reject(tx.error||new Error("Wallpaper save was cancelled."));
+  });
+  db.close();
+}
+async function readWallpaper(){
+  const db=await openWallpaperDB();
+  const blob=await new Promise((resolve,reject)=>{
+    const tx=db.transaction(WALLPAPER_STORE,"readonly");
+    const request=tx.objectStore(WALLPAPER_STORE).get("current");
+    request.onsuccess=()=>resolve(request.result||null);
+    request.onerror=()=>reject(request.error||new Error("Could not load wallpaper."));
+  });
+  db.close();return blob;
+}
+async function deleteWallpaper(){
+  const db=await openWallpaperDB();
+  await new Promise((resolve,reject)=>{
+    const tx=db.transaction(WALLPAPER_STORE,"readwrite");
+    tx.objectStore(WALLPAPER_STORE).delete("current");
+    tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error||new Error("Could not remove wallpaper."));
+  });
+  db.close();
+}
+function showWallpaper(blob){
+  if(wallpaperObjectUrl)URL.revokeObjectURL(wallpaperObjectUrl);
+  wallpaperObjectUrl=blob?URL.createObjectURL(blob):null;
+  if(wallpaperObjectUrl){
+    document.body.style.setProperty("--wallpaper-image",`url("${wallpaperObjectUrl}")`);
+    document.body.dataset.wallpaper="true";
+    $("removeWallpaper").classList.remove("hidden");
+  }else{
+    document.body.style.removeProperty("--wallpaper-image");
+    delete document.body.dataset.wallpaper;
+    $("removeWallpaper").classList.add("hidden");
+  }
+}
+async function loadSavedWallpaper(){
+  try{const blob=await readWallpaper();if(blob)showWallpaper(blob);}
+  catch(error){$("wallpaperStatus").textContent="Wallpaper storage unavailable in this browser.";}
+}
+$("uploadWallpaper").addEventListener("click",()=>$("wallpaperUpload").click());
+$("wallpaperUpload").addEventListener("change",async event=>{
+  const file=event.target.files&&event.target.files[0];
+  if(!file)return;
+  if(!file.type.startsWith("image/")){$("wallpaperStatus").textContent="Please choose an image file.";event.target.value="";return;}
+  if(file.size>12*1024*1024){$("wallpaperStatus").textContent="Please choose an image under 12 MB.";event.target.value="";return;}
+  $("wallpaperStatus").textContent="Saving wallpaper…";
+  try{await storeWallpaper(file);showWallpaper(file);$("wallpaperStatus").textContent="Your wallpaper is saved on this device.";}
+  catch(error){$("wallpaperStatus").textContent="Could not save it. Try a smaller image or another browser.";}
+  event.target.value="";
+});
+$("removeWallpaper").addEventListener("click",async()=>{
+  try{await deleteWallpaper();showWallpaper(null);$("wallpaperStatus").textContent="Wallpaper removed.";}
+  catch(error){$("wallpaperStatus").textContent="Could not remove the saved wallpaper.";}
+});
+
+function applyAppearance(){
+  document.body.dataset.mode=appearance.mode;
+  document.body.dataset.palette=appearance.palette;
+  const light=appearance.mode==="light";
+  $("themeModeToggle").textContent=light?"☾ Dark mode":"☀ Light mode";
+  $("themeModeToggle").setAttribute("aria-pressed",String(light));
+  $("colorTheme").value=appearance.palette;
+  try{localStorage.setItem(APPEARANCE_KEY,JSON.stringify(appearance));}catch(error){}
+}
+$("themeModeToggle").addEventListener("click",()=>{
+  appearance.mode=appearance.mode==="dark"?"light":"dark";
+  applyAppearance();
+});
+$("colorTheme").addEventListener("change",event=>{
+  appearance.palette=event.target.value;
+  applyAppearance();
+});
+applyAppearance();
+loadSavedWallpaper();
+
+renderHome();
+</script>
+
+<script>
+// Register the offline app shell when served from HTTPS or localhost.
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./service-worker.js').catch(err => console.warn('Offline support could not be enabled:', err));
+  });
+}
+</script>
+
+</body>
+</html>
