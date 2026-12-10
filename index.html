@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -286,8 +285,13 @@ body[data-mode="light"] .progress, body[data-mode="light"] .poem-progress { back
 body[data-mode="light"] .failure-overlay { background:#25283a88; }
 body[data-mode="light"] .failure-box { background:var(--panel); }
 body[data-mode="light"] .listen-setting select { background:var(--panel2); color:var(--text); }
-.appearance-controls { display:flex; justify-content:center; align-items:center; gap:9px; flex-wrap:wrap; margin:14px auto 0; }
+.appearance-controls { display:flex; justify-content:center; align-items:center; gap:10px; flex-wrap:wrap; margin:14px auto 0; }
 .appearance-controls button, .appearance-controls select { font-size:.88rem; padding:8px 12px; border-radius:999px; }
+.appearance-controls button.icon-control { width:42px; height:42px; min-width:42px; min-height:42px; padding:0; display:inline-flex; align-items:center; justify-content:center; border-radius:999px; flex:0 0 auto; }
+.appearance-controls button.icon-control svg { width:19px; height:19px; display:block; pointer-events:none; }
+.theme-picker-wrap { position:relative; display:inline-flex; align-items:center; justify-content:center; }
+.theme-picker-wrap select.visually-hidden-select { position:absolute; inset:0; width:100%; height:100%; opacity:0; cursor:pointer; padding:0; border:0; border-radius:999px; -webkit-appearance:menulist; appearance:menulist; }
+.theme-picker-wrap:focus-within button.icon-control { outline:2px solid var(--gold); outline-offset:2px; }
 .appearance-controls select { background:var(--panel2); color:var(--text); border:1px solid var(--border); }
 .theme-picker-label { color:var(--muted); font-size:.88rem; font-weight:600; }
 /* Vintage: aged paper, ink, muted brass and old-library colours */
@@ -365,7 +369,7 @@ textarea { overflow-wrap:anywhere; }
  .failure-box { padding:22px 16px; } .failure-actions { flex-direction:column; } button { padding:11px 12px; }
  input,textarea,select { font-size:16px; }
 }
-@media (max-width:360px) { body { padding-left:8px; padding-right:8px; } .panel { padding:11px; } .stat { font-size:.76rem; } .appearance-controls { flex-direction:column; } .appearance-controls > * { max-width:100%; }  }
+@media (max-width:360px) { body { padding-left:8px; padding-right:8px; } .panel { padding:11px; } .stat { font-size:.76rem; } .appearance-controls > .wallpaper-controls { max-width:100%; }  }
 @media (max-height:500px) and (orientation:landscape) { body { padding-top:10px; padding-bottom:18px; } header { margin:4px 0 12px; } .failure-overlay { overflow-y:auto; align-items:flex-start; } }
 
 
@@ -485,21 +489,29 @@ body.focus-mode #game > .panel {
   <h1>⚔ Poem Quest</h1>
   <p>Train your memory. Master the words. Claim your title.</p>
   <div class="appearance-controls" aria-label="Appearance settings">
-    <button id="themeModeToggle" type="button" aria-pressed="false">☀ Light mode</button>
-    <label class="theme-picker-label" for="colorTheme">Theme</label>
-    <select id="colorTheme" aria-label="Color theme">
-      <option value="violet">Violet</option>
-      <option value="ocean">Ocean</option>
-      <option value="forest">Forest</option>
-      <option value="rose">Rose</option>
-      <option value="amber">Amber</option>
-      <option value="vintage">Vintage</option>
-      <option value="black">Black &amp; White</option>
-      <option value="red">Red</option>
-    </select>
+    <button id="themeModeToggle" class="icon-control" type="button" aria-pressed="false" aria-label="Switch to light mode" title="Switch to light mode">
+      <svg id="themeModeIcon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+    </button>
+    <div class="theme-picker-wrap">
+      <button id="colorThemeTrigger" class="icon-control" type="button" aria-label="Color theme" title="Color theme" aria-haspopup="listbox" aria-expanded="false">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/></svg>
+      </button>
+      <select id="colorTheme" class="visually-hidden-select" aria-label="Color theme" title="Color theme">
+        <option value="violet">Violet</option>
+        <option value="ocean">Ocean</option>
+        <option value="forest">Forest</option>
+        <option value="rose">Rose</option>
+        <option value="amber">Amber</option>
+        <option value="vintage">Vintage</option>
+        <option value="black">Black &amp; White</option>
+        <option value="red">Red</option>
+      </select>
+    </div>
+    <input id="wallpaperUpload" type="file" accept="image/*" hidden>
+    <button id="uploadWallpaper" class="icon-control" type="button" aria-label="Upload wallpaper" title="Upload wallpaper">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+    </button>
     <div class="wallpaper-controls">
-      <input id="wallpaperUpload" type="file" accept="image/*" hidden>
-      <button id="uploadWallpaper" type="button">▧ Upload wallpaper</button>
       <button id="removeWallpaper" type="button" class="hidden">Remove wallpaper</button>
       <span id="wallpaperStatus" class="small" aria-live="polite">Make it yours.</span>
     </div>
@@ -1624,7 +1636,8 @@ function startActivity(selectedStage,difficulty=lastDifficulty){
   mistakes=0;
   locked=false;
   revealed=new Set();
-  hintLimit=poemWordCount(currentPoem)>0?Math.max(1,Math.floor(poemWordCount(currentPoem)*0.10)):0;
+  const hintBaseCount=selectedStage===0?nonblankLines().length:poemWordCount(currentPoem);
+  hintLimit=Math.max(3,Math.floor(hintBaseCount*0.20));
   hintsUsed=0;
   hinted=new Set();
 
@@ -1729,27 +1742,50 @@ function getNextHintToken(){
 }
 
 function useHint(){
-  if(locked||hintsUsed>=hintLimit)return;
+  if(locked||hintsUsed>=hintLimit||index>=items.length)return;
   const tokenIndex=getNextHintToken();
   if(tokenIndex===null){updateHintUI();return;}
 
+  locked=true;
+  hintsUsed++;
+
   if(stage===0){
-    const lineIndexes=lineTokenIndexes(items[index]).filter(i=>firstLetter(tokens()[i]));
-    revealLine(items[index]);
+    const currentLine=items[index];
+    const lineIndexes=lineTokenIndexes(currentLine).filter(i=>firstLetter(tokens()[i]));
+    revealLine(currentLine);
     lineIndexes.forEach(i=>hinted.add(i));
-    hintsUsed++;
+    markLearned(lineIndexes,RECALL_CREDITS.line);
+    disableChoices();
     renderPoem();
+    updatePoemStats();
     updateHintUI();
-    $("feedback").textContent="Hint used: the whole line has been revealed.";
+    $("feedback").textContent="Hint used: line revealed.";
+    $("feedback").className="feedback good";
+    setTimeout(()=>{
+      index++;
+      renderQuestion();
+    },400);
   }else{
-    revealWord(tokenIndex);
-    hinted.add(tokenIndex);
-    hintsUsed++;
+    const targetToken=items[index];
+    revealWord(targetToken);
+    hinted.add(targetToken);
+    markLearned([targetToken],stage===1?RECALL_CREDITS.word:stage===2?RECALL_CREDITS.firstLetter[lastDifficulty]:RECALL_CREDITS.ultimate);
+    if(stage===1){
+      disableChoices();
+    }else{
+      $("letterInput").disabled=true;
+      $("submitLetter").disabled=true;
+    }
     renderPoem();
+    updatePoemStats();
     updateHintUI();
-    $("feedback").textContent=`Hint used: “${tokens()[tokenIndex]}”`;
+    $("feedback").textContent=`Hint used: “${tokens()[targetToken]}”`;
+    $("feedback").className="feedback good";
+    setTimeout(()=>{
+      index++;
+      renderQuestion();
+    },350);
   }
-  $("feedback").className="feedback";
 }
 
 function updateProgress(){
@@ -2131,18 +2167,38 @@ $("removeWallpaper").addEventListener("click",async()=>{
   catch(error){$("wallpaperStatus").textContent="Could not remove the saved wallpaper.";}
 });
 
+const SUN_ICON_SVG='<circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>';
+const MOON_ICON_SVG='<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>';
 function applyAppearance(){
   document.body.dataset.mode=appearance.mode;
   document.body.dataset.palette=appearance.palette;
   const light=appearance.mode==="light";
-  $("themeModeToggle").textContent=light?"☾ Dark mode":"☀ Light mode";
-  $("themeModeToggle").setAttribute("aria-pressed",String(light));
+  const toggle=$("themeModeToggle");
+  const icon=$("themeModeIcon");
+  if(icon)icon.innerHTML=light?SUN_ICON_SVG:MOON_ICON_SVG;
+  const modeLabel=light?"Light mode active (switch to dark mode)":"Dark mode active (switch to light mode)";
+  toggle.setAttribute("aria-label",modeLabel);
+  toggle.title=modeLabel;
+  toggle.setAttribute("aria-pressed",String(light));
   $("colorTheme").value=appearance.palette;
+  const selectedText=$("colorTheme").options[$("colorTheme").selectedIndex]?.text||"Theme";
+  const trigger=$("colorThemeTrigger");
+  if(trigger){
+    trigger.title=`Theme: ${selectedText}`;
+    trigger.setAttribute("aria-label",`Color theme (${selectedText})`);
+  }
   try{localStorage.setItem(APPEARANCE_KEY,JSON.stringify(appearance));}catch(error){}
 }
 $("themeModeToggle").addEventListener("click",()=>{
   appearance.mode=appearance.mode==="dark"?"light":"dark";
   applyAppearance();
+});
+$("colorThemeTrigger")?.addEventListener("click",()=>{
+  const select=$("colorTheme");
+  if(typeof select.showPicker==="function"){
+    try{select.showPicker();return;}catch(e){}
+  }
+  select.focus();
 });
 $("colorTheme").addEventListener("change",event=>{
   appearance.palette=event.target.value;
