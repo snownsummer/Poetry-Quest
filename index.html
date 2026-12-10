@@ -59,7 +59,6 @@ button:hover:not(:disabled) {
 }
 button:disabled { opacity:.45; cursor:not-allowed; }
 .primary { background:var(--primary-bg); border-color:var(--primary-border); color:var(--primary-text); }
-.gold { background:#6a5424; border-color:#a88942; }
 .danger { color:#ffaaaa; }
 input,textarea {
   width:100%;
@@ -249,7 +248,7 @@ label { font-weight:650; }
 .failure-overlay {
   position:fixed;
   inset:0;
-  z-index:10;
+  z-index:40;
   background:#080a10dd;
   display:flex;
   align-items:center;
@@ -335,7 +334,6 @@ body[data-mode="light"][data-palette="black"] {
 body[data-mode="light"] header h1 { color:var(--gold); }
 body[data-mode="light"] button { background:var(--panel2); color:var(--text); }
 body[data-mode="light"] .primary { background:var(--primary-bg); border-color:var(--primary-border); color:var(--primary-text); }
-body[data-mode="light"] .gold { background:color-mix(in srgb,var(--gold) 20%,white); border-color:var(--gold); }
 body[data-mode="light"] input, body[data-mode="light"] textarea,
 body[data-mode="light"] .poem, body[data-mode="light"] .poem-reading,
 body[data-mode="light"] .poem-tools select { background:var(--field-bg); color:var(--text); }
@@ -405,7 +403,8 @@ main { width:100%; min-width:0; }
 button,select,input { max-width:100%; }
 button { min-height:44px; touch-action:manipulation; -webkit-tap-highlight-color:transparent; }
 button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible { outline:2px solid var(--gold); outline-offset:2px; }
-input,textarea,select { max-width:100%; -webkit-appearance:none; appearance:none; }
+input,textarea,select { max-width:100%; }
+input,textarea { -webkit-appearance:none; appearance:none; }
 textarea { overflow-wrap:anywhere; }
 .poem,.poem-reading { overflow-wrap:anywhere; word-break:normal; }
 .poem-entry-main,.row > *, .listen-setting { min-width:0; }
@@ -586,7 +585,7 @@ body.focus-mode #game > .panel {
       <button class="primary" id="welcomeStart">Enter Poem Quest</button>
       <button id="welcomeSamples">Explore sample poems</button>
     </div>
-    <p class="creator-credit">Created by Shakya W. Siriwardane</p>
+    <p class="creator-credit">Created by Shakya Siriwardane</p>
   </div>
 </section>
 
@@ -811,6 +810,16 @@ body.focus-mode #game > .panel {
 <div id="confettiLayer" class="confetti-layer hidden" aria-hidden="true"></div>
 </main>
 
+<div id="confirmDialog" class="dialog-overlay hidden" role="presentation">
+  <section class="panel dialog-box" role="dialog" aria-modal="true" aria-describedby="confirmMessage">
+    <p id="confirmMessage"></p>
+    <div class="row">
+      <button id="confirmYes" class="primary" type="button">Delete</button>
+      <button id="confirmNo" type="button">Cancel</button>
+    </div>
+  </section>
+</div>
+
 <div id="failureOverlay" class="failure-overlay hidden">
   <div class="failure-box">
     <h2>⚔ Challenge Failed</h2>
@@ -839,7 +848,7 @@ const shuffle=array=>{
 
 const firstLetter=word=>{
   const match=word.match(/[\p{L}\p{N}]/u);
-  return match?match[0].toLocaleLowerCase():"";
+  return match?match[0].normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLocaleLowerCase():"";
 };
 
 const DIFFICULTIES={easy:0.25,medium:0.50,hard:0.75,expert:0.90};
@@ -870,7 +879,10 @@ let hinted=new Set();
 let composing=false;
 let selectedDifficulty="easy";
 let lastDifficulty="easy";
-let poemUtterance=null;
+let speechChunks=[];
+let speechChunkIndex=0;
+let speechPaused=false;
+let speechRunToken=0;
 
 function loadData(){
   try{
@@ -916,6 +928,28 @@ function show(section){
   document.body.classList.toggle("focus-mode",section==="activities"||section==="game");
 }
 
+function askConfirm(message,onYes){
+  const dialog=$("confirmDialog");
+  $("confirmMessage").textContent=message;
+  dialog.classList.remove("hidden");
+  const yesBtn=$("confirmYes");
+  const noBtn=$("confirmNo");
+  const cleanup=()=>{
+    dialog.classList.add("hidden");
+    yesBtn.removeEventListener("click",handleYes);
+    noBtn.removeEventListener("click",handleNo);
+  };
+  const handleYes=()=>{
+    cleanup();
+    onYes();
+  };
+  const handleNo=()=>{
+    cleanup();
+  };
+  yesBtn.addEventListener("click",handleYes);
+  noBtn.addEventListener("click",handleNo);
+}
+
 const MAX_WORD_CREDIT=10;
 const RECALL_CREDITS={line:1,word:2,firstLetter:{easy:3,medium:4,hard:5,expert:6},ultimate:10};
 function poemWordCount(poem){return (poem.text.match(/\S+/g)||[]).filter(firstLetter).length;}
@@ -949,7 +983,6 @@ function updateStats(){
   $("overallCount").textContent=`${t.wordsCredited} / ${t.totalWords} words with recall credit`;
   $("overallBar").style.width=t.percent+"%";
 }
-const ANTHOLOGY_URL="https://nie.lk/pdffiles/other/eALOM%20Anthology%20of%20Poetry.pdf";
 const SAMPLE_POEMS=[
   {key:"sonnet-73",title:"Sonnet 73",poet:"William Shakespeare",text:`That time of year thou mayst in me behold
 When yellow leaves, or none, or few, do hang
@@ -1176,10 +1209,10 @@ The coming musk-rose, full of dewy wine,
 The murmurous haunt of flies on summer eves.
 
 Darkling I listen; and for many a time
-I have been half in love with easeful ease,
+I have been half in love with easeful Death,
 Call’d him soft names in many a mused rhyme,
 To take into the air my quiet breath;
-Now more than ever seems it rich to cease,
+Now more than ever seems it rich to die,
 To cease upon the midnight with no pain,
 While thou art pouring forth thy soul abroad
 In such an ecstasy!
@@ -1344,11 +1377,12 @@ What heart heard of, ghost guessed:
 It is the blight man was born for,
 It is Margaret you mourn for.`},
 ];
+SAMPLE_POEMS.forEach(p=>{p.text=p.text.replace(/^(?:I|II|III|IV|V|VI|VII|VIII)\n/gm,"");});
 
 function addSamplePoem(key){
   const sample=SAMPLE_POEMS.find(p=>p.key===key);if(!sample||!sample.text)return;
   const exists=data.poems.some(p=>p.title===sample.title&&p.poet===sample.poet&&p.text===sample.text);
-  if(exists){alert("This sample is already in your poem collection.");return;}
+  if(exists)return;
   data.poems.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2),title:sample.title,poet:sample.poet,text:sample.text,xp:0,best:[null,null,null,null],learnedWords:[],wordCredits:{},openedAt:0,createdAt:Date.now(),sampleKey:key});
   saveData();renderHome();
   const button=document.querySelector(`[data-add-sample="${key}"]`);
@@ -1468,14 +1502,15 @@ function renderHome(){
     const edit=document.createElement("button");edit.textContent="Edit";edit.addEventListener("click",()=>beginEditPoem(p.id));
     const remove=document.createElement("button");remove.className="danger";remove.textContent="Delete";
     remove.addEventListener("click",()=>{
-      if(!confirm(`Delete "${p.title}" and its progress?`))return;
-      if(editingPoemId===p.id){
-        editingPoemId=null;
-        $("editPoemForm").classList.add("hidden");
-      }
-      if(currentPoem&&currentPoem.id===p.id)stopPoemReading();
-      data.poems=data.poems.filter(x=>x.id!==p.id);
-      saveData();renderHome();
+      askConfirm(`Delete "${p.title}" and its progress?`,()=>{
+        if(editingPoemId===p.id){
+          editingPoemId=null;
+          $("editPoemForm").classList.add("hidden");
+        }
+        if(currentPoem&&currentPoem.id===p.id)stopPoemReading();
+        data.poems=data.poems.filter(x=>x.id!==p.id);
+        saveData();renderHome();
+      });
     });
     buttons.append(open,edit,remove);entry.append(info,buttons);list.append(entry);
   });
@@ -1499,7 +1534,7 @@ function populateSpeechVoices(){
   automatic.value="";
   automatic.textContent="Default browser voice";
   select.append(automatic);
-  voices.forEach((voice,i)=>{
+  voices.forEach(voice=>{
     const option=document.createElement("option");
     option.value=voice.voiceURI;
     option.textContent=`${voice.name} (${voice.lang})${voice.default?" · default":""}`;
@@ -1517,24 +1552,61 @@ function selectedSpeechVoice(){
   return availableSpeechVoices().find(voice=>voice.voiceURI===uri)||null;
 }
 
-function updateListenControls(status){
+function updateListenControls(status,finished=false){
   const supported=!!(window.speechSynthesis&&window.SpeechSynthesisUtterance);
   const button=$("listenPoem"),stop=$("stopReading");
   if(!supported){button.disabled=true;stop.disabled=true;$("listenStatus").textContent="Text-to-speech is not supported in this browser.";return;}
+  const speaking=speechChunks.length>0&&!speechPaused;
   button.disabled=false;
-  stop.disabled=!(window.speechSynthesis.speaking||window.speechSynthesis.pending||window.speechSynthesis.paused);
-  button.textContent=window.speechSynthesis.speaking&&!window.speechSynthesis.paused?"⏸ Pause":window.speechSynthesis.paused?"▶ Resume":"🔊 Listen";
+  stop.disabled=speechChunks.length===0&&!speechPaused;
+  button.textContent=speaking?"⏸ Pause":speechPaused?"▶ Resume":finished?"🔊 Listen again":"🔊 Listen";
   if(status)$("listenStatus").textContent=status;
 }
 
 function stopPoemReading(){
+  speechRunToken++;
+  speechChunks=[];
+  speechChunkIndex=0;
+  speechPaused=false;
   if(window.speechSynthesis)window.speechSynthesis.cancel();
-  poemUtterance=null;
   if($("listenPoem")){
-    $("listenPoem").textContent="🔊 Listen";
-    $("stopReading").disabled=true;
-    $("listenStatus").textContent="Listen to the poem aloud.";
+    updateListenControls("Listen to the poem aloud.");
   }
+}
+
+function speakNextChunk(runToken){
+  if(runToken!==speechRunToken||speechPaused)return;
+  if(speechChunkIndex>=speechChunks.length){
+    speechChunks=[];
+    speechChunkIndex=0;
+    speechPaused=false;
+    updateListenControls("Finished reading.",true);
+    return;
+  }
+  const synth=window.speechSynthesis;
+  const utterance=new SpeechSynthesisUtterance(speechChunks[speechChunkIndex]);
+  utterance.lang=document.documentElement.lang||"en-US";
+  utterance.rate=Number($("speechRate").value)||0.9;
+  const voice=selectedSpeechVoice();
+  if(voice){utterance.voice=voice;utterance.lang=voice.lang||utterance.lang;}
+  utterance.onstart=()=>{
+    if(runToken!==speechRunToken||speechPaused)return;
+    updateListenControls("Reading the poem…");
+  };
+  utterance.onend=()=>{
+    if(runToken!==speechRunToken||speechPaused)return;
+    speechChunkIndex++;
+    speakNextChunk(runToken);
+  };
+  utterance.onerror=event=>{
+    if(runToken!==speechRunToken||speechPaused)return;
+    speechRunToken++;
+    speechChunks=[];
+    speechChunkIndex=0;
+    speechPaused=false;
+    updateListenControls(event.error==="canceled"?"Reading stopped.":"Could not play the spoken poem in this browser.",true);
+  };
+  synth.speak(utterance);
 }
 
 function togglePoemReading(){
@@ -1542,25 +1614,30 @@ function togglePoemReading(){
     updateListenControls("Sorry, this browser does not support text-to-speech.");return;
   }
   const synth=window.speechSynthesis;
-  if(synth.speaking&&!synth.paused){
-    synth.pause();updateListenControls("Paused.");return;
+  if(speechChunks.length>0&&!speechPaused){
+    speechRunToken++;
+    speechPaused=true;
+    synth.cancel();
+    updateListenControls("Paused.");
+    return;
   }
-  if(synth.paused){
-    synth.resume();updateListenControls("Reading the poem…");return;
+  if(speechPaused&&speechChunks.length>0){
+    speechPaused=false;
+    const token=++speechRunToken;
+    updateListenControls("Reading the poem…");
+    speakNextChunk(token);
+    return;
   }
+  const chunks=currentPoem.text.split(/\n\s*\n/).map(s=>s.trim()).filter(Boolean);
+  if(!chunks.length)return;
+  speechRunToken++;
   synth.cancel();
-  poemUtterance=null;
-  const utterance=new SpeechSynthesisUtterance(currentPoem.text);
-  poemUtterance=utterance;
-  utterance.lang=document.documentElement.lang||"en-US";
-  utterance.rate=Number($("speechRate").value)||0.9;
-  const voice=selectedSpeechVoice();
-  if(voice){utterance.voice=voice;utterance.lang=voice.lang||utterance.lang;}
-  utterance.onstart=()=>{if(poemUtterance===utterance)updateListenControls("Reading the poem…");};
-  utterance.onend=()=>{if(poemUtterance!==utterance)return;poemUtterance=null;updateListenControls("Finished reading.");$("listenPoem").textContent="🔊 Listen again";};
-  utterance.onerror=event=>{if(poemUtterance!==utterance)return;poemUtterance=null;updateListenControls(event.error==="canceled"?"Reading stopped.":"Could not play the spoken poem in this browser.");$("listenPoem").textContent="🔊 Listen again";};
-  synth.speak(utterance);
+  speechChunks=chunks;
+  speechChunkIndex=0;
+  speechPaused=false;
+  const token=speechRunToken;
   updateListenControls("Starting…");
+  speakNextChunk(token);
 }
 
 function addPoem(){
@@ -1613,6 +1690,7 @@ function savePoemEdit(){
     poem.learnedWords=[];
     poem.wordCredits={};
     poem.best=[null,null,null,null];
+    poem.openedAt=0;
   }
   saveData();
   editingPoemId=null;
@@ -2031,7 +2109,7 @@ function launchConfetti(){
 function finishActivity(){
   $("hintButton").disabled=true;
   const total=items.length;
-  const percentage=total?Math.round(score/total*100):100;
+  const percentage=total?Math.round(score/(total+totalMistakes)*100):100;
   const gained=Math.max(5,Math.round(percentage/10)*5);
   const perfectRun=totalMistakes===0&&hintsUsed===0;
 
@@ -2070,13 +2148,13 @@ function backToActivities(){
 $("listenPoem").addEventListener("click",togglePoemReading);
 $("stopReading").addEventListener("click",()=>{stopPoemReading();$("listenStatus").textContent="Stopped.";});
 $("speechRate").addEventListener("change",()=>{
-  if(window.speechSynthesis?.speaking||window.speechSynthesis?.paused){
-    $("listenStatus").textContent="Speed updated — it will apply the next time you press Listen.";
+  if(speechChunks.length>0||speechPaused){
+    $("listenStatus").textContent="Speed updated — it will apply on the next stanza.";
   }
 });
 $("speechVoice").addEventListener("change",()=>{
-  if(window.speechSynthesis?.speaking||window.speechSynthesis?.paused){
-    $("listenStatus").textContent="Voice changed — it will apply the next time you press Listen.";
+  if(speechChunks.length>0||speechPaused){
+    $("listenStatus").textContent="Voice changed — it will apply on the next stanza.";
   }
 });
 populateSpeechVoices();
@@ -2371,4 +2449,3 @@ show("welcome");
 </script>
 </body>
 </html>
-```[cite: 3]
