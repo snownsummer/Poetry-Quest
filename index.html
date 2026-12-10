@@ -1,9 +1,10 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Poetry Quest</title>
+<title>Poem Quest</title>
 <style>
 :root {
   --bg:#10131d;
@@ -154,7 +155,13 @@ label { font-weight:650; }
 .blank-word { color:var(--gold); letter-spacing:2px; white-space:nowrap; }
 .hidden { display:none!important; }
 
-.poem-list { display:grid; gap:10px; }
+.home-tabs { display:flex; gap:9px; margin:0 0 14px; padding:5px; background:var(--panel); border:1px solid var(--border); border-radius:14px; position:sticky; top:8px; z-index:5; }
+.home-tab { flex:1; border-color:transparent; background:transparent; font-weight:700; }
+.home-tab.active { background:var(--accent-soft); border-color:var(--gold); color:var(--gold); }
+.quest-book-panel { display:flex; flex-direction:column; }
+.poem-list { display:grid; gap:10px; max-height:min(62vh,680px); overflow-y:auto; overscroll-behavior:contain; padding:3px 8px 3px 2px; scrollbar-gutter:stable; }
+.poem-list::-webkit-scrollbar { width:9px; }
+.poem-list::-webkit-scrollbar-thumb { background:var(--border); border-radius:20px; }
 .poem-tools { display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin:12px 0; }
 .poem-tools select { flex:1; min-width:160px; background:#111622; color:var(--text); border:1px solid var(--border); border-radius:10px; padding:10px; }
 .poem-entry-main { min-width:0; flex:1; }
@@ -361,12 +368,121 @@ textarea { overflow-wrap:anywhere; }
 @media (max-width:360px) { body { padding-left:8px; padding-right:8px; } .panel { padding:11px; } .stat { font-size:.76rem; } .appearance-controls { flex-direction:column; } .appearance-controls > * { max-width:100%; }  }
 @media (max-height:500px) and (orientation:landscape) { body { padding-top:10px; padding-bottom:18px; } header { margin:4px 0 12px; } .failure-overlay { overflow-y:auto; align-items:flex-start; } }
 
+
+/* Welcome screen, progress report, achievements and sample library */
+#welcome:not(.hidden) { position:fixed; inset:0; z-index:1000; width:100%; min-height:100vh; min-height:100svh; display:flex; align-items:center; justify-content:center; overflow-y:auto; padding:clamp(20px,5vw,56px); background:radial-gradient(ellipse at 50% 38%,var(--panel2) 0%,var(--bg) 72%); opacity:1; filter:blur(0); transform:scale(1); transition:opacity .65s ease, filter .65s ease, transform .65s ease; }
+#welcome.welcome-exit { opacity:0; filter:blur(18px); transform:scale(1.045); pointer-events:none; }
+.welcome-hero { width:min(820px,100%); text-align:center; padding:clamp(25px,6vw,64px) 20px; background:transparent; border:0; border-radius:22px; box-shadow:none; }
+.welcome-mark { font-size:2.5rem; margin-bottom:8px; }
+.welcome-hero h2 { font-size:clamp(1.8rem,6vw,3rem); margin:4px 0 8px; color:var(--gold); }
+.welcome-tagline { font-family:Georgia,serif; font-style:italic; font-size:1.12rem; color:var(--muted); }
+.welcome-copy { max-width:620px; margin:15px auto 22px; line-height:1.7; color:var(--muted); }
+.welcome-actions { display:flex; gap:10px; justify-content:center; flex-wrap:wrap; }
+.creator-credit { text-align:center; color:var(--muted); font-size:.82rem; margin:18px 0 4px; }
+.quick-access { display:flex; gap:9px; align-items:center; margin-top:14px; }
+.quick-access button { flex:0 1 auto; }
+.quick-access .icon-button { width:44px; min-width:44px; padding:9px; font-size:1.25rem; }
+.dialog-overlay { position:fixed; inset:0; z-index:1200; display:flex; align-items:center; justify-content:center; padding:20px; background:rgba(0,0,0,.68); backdrop-filter:blur(7px); -webkit-backdrop-filter:blur(7px); overflow-y:auto; animation:dialogFade .18s ease-out; }
+.dialog-overlay.hidden { display:none; }
+.dialog-box { width:min(720px,100%); max-height:min(82vh,760px); max-height:min(82dvh,760px); overflow-y:auto; overscroll-behavior:contain; margin:auto; box-shadow:0 24px 80px rgba(0,0,0,.4); animation:dialogPop .2s ease-out; }
+.dialog-box > .row { position:sticky; top:-1px; z-index:1; background:var(--panel); padding:2px 0 10px; }
+.dialog-box > .row button { flex:0 0 auto; min-width:42px; }
+@keyframes dialogFade { from { opacity:0; } to { opacity:1; } }
+@keyframes dialogPop { from { opacity:0; transform:translateY(10px) scale(.985); } to { opacity:1; transform:translateY(0) scale(1); } }
+@media(max-width:520px) { .dialog-overlay { padding:12px; align-items:center; } .dialog-box { max-height:86vh; max-height:86dvh; padding:15px; } }
+@media(prefers-reduced-motion:reduce) { .dialog-overlay,.dialog-box { animation:none; } }
+.insight-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(135px,1fr)); gap:9px; margin:12px 0; }
+.insight-card { background:var(--panel2); border:1px solid var(--border); border-radius:12px; padding:12px; min-width:0; }
+.insight-card strong { display:block; color:var(--gold); font-size:1.18rem; }
+.badge-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:9px; }
+.achievement { border:1px solid var(--border); background:var(--panel2); border-radius:12px; padding:11px; min-height:86px; }
+.achievement.unlocked { border-color:var(--gold); background:var(--accent-soft); }
+.achievement .badge-icon { font-size:1.35rem; margin-right:5px; }
+.achievement strong { display:block; margin:3px 0; }
+.achievement small { color:var(--muted); line-height:1.4; }
+.report-list { display:grid; gap:9px; }
+.report-row { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:8px; align-items:center; }
+.report-row .progress { grid-column:1 / -1; margin:0 0 4px; }
+.sample-grid {
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(210px,1fr));
+  gap:10px;
+  max-height:min(360px, 52vh);
+  overflow-y:auto;
+  overscroll-behavior:contain;
+  scrollbar-gutter:stable;
+  padding:4px 8px 4px 4px;
+  align-content:start;
+  scroll-behavior:smooth;
+}
+.sample-grid::-webkit-scrollbar { width:9px; }
+.sample-grid::-webkit-scrollbar-thumb { background:var(--border); border-radius:20px; }
+.sample-grid::-webkit-scrollbar-track { background:transparent; }
+.sample-card { background:var(--panel2); border:1px solid var(--border); border-radius:13px; padding:14px; display:flex; flex-direction:column; gap:7px; }
+.sample-card h3 { margin:0; color:var(--gold); }
+.sample-card p { margin:0; }
+.sample-card button { margin-top:auto; }
+@media(max-width:520px) {
+  #welcome:not(.hidden) { padding:18px; }
+  .welcome-actions { flex-direction:column; max-width:340px; margin:auto; }
+  .welcome-actions button { width:100%; }
+  .report-row { grid-template-columns:1fr; }
+  .sample-grid { max-height:min(590px, 68vh); grid-template-columns:1fr; }
+  .poem-tools select { min-width:130px; }
+}
+@media(prefers-reduced-motion:reduce) { #welcome:not(.hidden) { transition:none; } }
+
+
+/* Focus view: reading and practising a selected poem gets the whole screen. */
+body.focus-mode {
+  padding:0;
+  min-height:100vh;
+  min-height:100dvh;
+  overflow:hidden;
+}
+body.focus-mode > main { max-width:none; width:100%; margin:0; }
+body.focus-mode > main > header { display:none; }
+body.focus-mode #activities:not(.hidden),
+body.focus-mode #game:not(.hidden) {
+  position:fixed;
+  inset:0;
+  z-index:20;
+  overflow-y:auto;
+  overscroll-behavior:contain;
+  padding: max(18px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) max(24px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left));
+  background:var(--body-bg);
+}
+body.focus-mode[data-wallpaper="true"] #activities:not(.hidden),
+body.focus-mode[data-wallpaper="true"] #game:not(.hidden) {
+  background-image:linear-gradient(#10131dcc,#10131dcc),var(--wallpaper-image);
+  background-size:cover;
+  background-position:center;
+  background-attachment:fixed;
+}
+body.focus-mode #activities > .panel,
+body.focus-mode #game > .panel {
+  width:min(900px,100%);
+  min-height:calc(100dvh - 42px);
+  margin:0 auto;
+  border:0;
+  border-radius:0;
+  box-shadow:none;
+  background:transparent;
+  padding:clamp(12px,3vw,28px);
+}
+@media(max-width:520px) {
+  body.focus-mode #activities:not(.hidden),
+  body.focus-mode #game:not(.hidden) { padding: max(10px,env(safe-area-inset-top)) max(9px,env(safe-area-inset-right)) max(18px,env(safe-area-inset-bottom)) max(9px,env(safe-area-inset-left)); }
+  body.focus-mode #activities > .panel,
+  body.focus-mode #game > .panel { padding:12px 10px; }
+}
+
 </style>
 </head>
 <body>
 <main>
 <header>
-  <h1>⚔ Poetry Quest</h1>
+  <h1>⚔ Poem Quest</h1>
   <p>Train your memory. Master the words. Claim your title.</p>
   <div class="appearance-controls" aria-label="Appearance settings">
     <button id="themeModeToggle" type="button" aria-pressed="false">☀ Light mode</button>
@@ -390,7 +506,26 @@ textarea { overflow-wrap:anywhere; }
   </div>
 </header>
 
-<section id="home">
+<section id="welcome" aria-label="Welcome to Poem Quest">
+  <div class="welcome-hero">
+    <div class="welcome-mark" aria-hidden="true">⚔️ 📜</div>
+    <h2>POEM QUEST</h2>
+    <div class="welcome-tagline">Read. Remember. Recite.</div>
+    <p class="welcome-copy">Turn poetry practice into an adventure. Explore poems, train your memory through four challenges, collect achievements, and watch your progress grow — one word at a time.</p>
+    <div class="welcome-actions">
+      <button class="primary" id="welcomeStart">Enter Poem Quest</button>
+      <button id="welcomeSamples">Explore sample poems</button>
+    </div>
+    <p class="creator-credit">Created by Shakya W. Siriwardane</p>
+  </div>
+</section>
+
+<section id="home" class="hidden">
+  <div class="home-tabs" role="tablist" aria-label="Poem Quest sections">
+    <button id="overviewTabButton" class="home-tab active" type="button" role="tab" aria-selected="true" aria-controls="overviewTab">🏠 Overview</button>
+    <button id="questBookTabButton" class="home-tab" type="button" role="tab" aria-selected="false" aria-controls="questBookTab">📜 Anthology</button>
+  </div>
+  <div id="overviewTab" role="tabpanel" aria-labelledby="overviewTabButton">
   <div class="panel">
     <div class="stats">
       <div class="stat"><strong id="xp">0</strong>XP</div>
@@ -401,16 +536,56 @@ textarea { overflow-wrap:anywhere; }
     <div class="row"><strong id="overallPercent">0%</strong><span class="small" id="overallCount">0 / 0 words with recall credit</span></div>
     <div class="progress"><div id="overallBar"></div></div>
     <p class="small">Progress reflects how difficult each word was to recall across all your poems. Progress is saved automatically in this browser.</p>
+    <div class="quick-access" aria-label="Progress and achievements">
+      <button id="toggleProgressReport" type="button" aria-expanded="false">📊 Progress report</button>
+      <button id="toggleAchievementBadges" class="icon-button" type="button" aria-label="Open achievement badges" title="Achievement badges" aria-expanded="false">🏅</button>
+    </div>
   </div>
 
-  <div class="panel">
-    <div class="row"><h2>📜 Your Poems</h2><button class="primary" id="showAddPoem">＋ Add a Poem</button></div>
+  <div class="dialog-overlay hidden" id="progressReportDialog" role="presentation">
+    <section class="panel dialog-box" id="progressReportPanel" role="dialog" aria-modal="true" aria-labelledby="progressReportTitle" tabindex="-1">
+      <div class="row"><h2 id="progressReportTitle">📊 Progress report</h2><button id="closeProgressReport" type="button" aria-label="Close progress report">✕</button></div>
+      <div id="reportSummary" class="insight-grid"></div>
+      <h3>Challenge performance</h3>
+      <div id="challengeReport" class="report-list"></div>
+    </section>
+  </div>
+
+  <div class="dialog-overlay hidden" id="achievementBadgesDialog" role="presentation">
+    <section class="panel dialog-box" id="achievementBadgesPanel" role="dialog" aria-modal="true" aria-labelledby="achievementBadgesTitle" tabindex="-1">
+      <div class="row"><h2 id="achievementBadgesTitle">Achievement badges</h2><button id="closeAchievementBadges" type="button" aria-label="Close achievement badges">✕</button></div>
+      <div id="achievementBadges" class="badge-grid"></div>
+    </section>
+  </div>
+
+  <div class="panel" id="sampleLibraryPanel">
+    <div class="row"><h2>📚 Sample poetry library</h2><button id="toggleSamples" type="button">Browse samples</button></div>
+    <p class="small">Explore the available sample poems. Add any sample to your own poem collection to begin practising.</p>
+    <div id="sampleLibrary" class="sample-grid hidden"></div>
+  </div>
+
+  </div>
+
+  <div id="questBookTab" class="hidden" role="tabpanel" aria-labelledby="questBookTabButton">
+  <div class="panel quest-book-panel">
+    <div class="row"><div><h2>📜 Your Anthology</h2><p class="small">Your poems, your progress, your collection.</p></div><button class="primary" id="showAddPoem">＋ Add a Poem</button></div>
     <div class="poem-tools">
-      <label for="poemFilter">Find poems:</label>
+      <label for="poemFilter">Find:</label>
       <select id="poemFilter" aria-label="Filter poems">
         <option value="all">All poems</option><option value="untouched">Untouched</option>
         <option value="progress">In progress</option><option value="completed">Completed</option>
       </select>
+      <label for="poemSort">Sort by:</label>
+      <select id="poemSort" aria-label="Sort poems by">
+        <option value="lastOpened">Last opened</option>
+        <option value="createdAt">Date created</option>
+        <option value="title">Alphabetical</option>
+      </select>
+      <select id="poemSortDirection" aria-label="Sort direction" hidden>
+        <option value="desc" selected>Descending</option>
+        <option value="asc">Ascending</option>
+      </select>
+      <button id="toggleSortDirection" type="button" aria-label="Descending order" title="Descending order">↓</button>
     </div>
     <div id="poemList" class="poem-list"></div>
     <div id="addPoemForm" class="panel add-form hidden">
@@ -430,6 +605,7 @@ textarea { overflow-wrap:anywhere; }
       <div class="row"><button class="primary" id="savePoemEdit">Save Changes</button><button id="cancelPoemEdit">Cancel</button></div>
       <p id="editFeedback" class="feedback" aria-live="polite"></p>
     </div>
+  </div>
   </div>
 </section>
 
@@ -618,14 +794,6 @@ let composing=false;
 let selectedDifficulty="easy";
 let lastDifficulty="easy";
 let poemUtterance=null;
-let advanceTimer=null;
-
-function clearAdvanceTimer(){
-  if(advanceTimer!==null){
-    clearTimeout(advanceTimer);
-    advanceTimer=null;
-  }
-}
 
 function loadData(){
   try{
@@ -646,6 +814,8 @@ function loadData(){
         });
         p.learnedWords.forEach(i=>{if(!p.wordCredits[i])p.wordCredits[i]=1;});
         p.openedAt=Number(p.openedAt)||0;
+        const idTimestamp=parseInt(String(p.id||"").slice(0,8),36);
+        p.createdAt=Number(p.createdAt)||((Number.isFinite(idTimestamp)&&idTimestamp>1000000000000)?idTimestamp:0);
       });
       return {xp:Number(saved.xp)||0,poems:saved.poems};
     }
@@ -662,10 +832,11 @@ function saveData(){
 }
 
 function show(section){
-  ["home","activities","game","result"].forEach(id=>{
+  ["welcome","home","activities","game","result"].forEach(id=>{
     $(id).classList.add("hidden");
   });
   $(section).classList.remove("hidden");
+  document.body.classList.toggle("focus-mode",section==="activities"||section==="game");
 }
 
 const MAX_WORD_CREDIT=10;
@@ -701,11 +872,497 @@ function updateStats(){
   $("overallCount").textContent=`${t.wordsCredited} / ${t.totalWords} words with recall credit`;
   $("overallBar").style.width=t.percent+"%";
 }
+const ANTHOLOGY_URL="https://nie.lk/pdffiles/other/eALOM%20Anthology%20of%20Poetry.pdf";
+const SAMPLE_POEMS=[
+  {key:"sonnet-73",title:"Sonnet 73",poet:"William Shakespeare",text:`That time of year thou mayst in me behold
+When yellow leaves, or none, or few, do hang
+Upon those boughs which shake against the cold,
+Bare ruin’d choirs where late the sweet birds sang.
+
+In me thou see’st the twilight of such day
+As after sunset fadeth in the west,
+Which by and by black night doth take away,
+Death’s second self, that seals up all in rest.
+
+In me thou see’st the glowing of such fire
+That on the ashes of his youth doth lie,
+As the death-bed whereon it must expire,
+Consum’d with that which it was nourish’d by.
+
+This thou perceiv’st which makes thy love more strong,
+To love that well which thou must leave ere long.`},
+  {key:"sonnet-141",title:"Sonnet 141",poet:"William Shakespeare",text:`In faith, I do not love thee with mine eyes,
+For they in thee a thousand errors note;
+But ’tis my heart that loves what they despise,
+Who, in despite of view, is pleas’d to dote.
+
+Nor are mine ears with thy tongue’s tune delighted;
+Nor tender feeling to base touches prone,
+Nor taste nor smell desire to be invited
+To any sensual feast with thee alone;
+
+But my five wits nor my five senses can
+Dissuade one foolish heart from serving thee,
+Who leaves unsway’d the likeness of a man,
+Thy proud heart’s slave and vassal wretch to be.
+
+Only my plague thus far I count my gain,
+That she that makes me sin awards me pain.`},
+  {key:"batter-my-heart",title:"Batter My Heart (Holy Sonnet 14)",poet:"John Donne",text:`Batter my heart, three-person’d God; for you
+As yet but knock, breathe, shine, and seek to mend;
+That I may rise, and stand, o’erthrow me, and bend
+Your force to break, blow, burn, and make me new.
+
+I, like an usurp’d town, to another due,
+Labour to admit you, but oh, to no end.
+Reason, your viceroy in me, me should defend,
+But is captiv’d, and proves weak or untrue.
+
+Yet dearly I love you, and would be lov’d fain,
+But am betroth’d unto your enemy:
+Divorce me, untie or break that knot again,
+Take me to you, imprison me, for I,
+
+Except you enthrall me, never shall be free,
+Nor ever chaste, except you ravish me.`},
+  {key:"falling-star",title:"Song: Go and Catch a Falling Star",poet:"John Donne",text:`Go and catch a falling star,
+Get with child a mandrake root,
+Tell me where all past years are,
+Or who cleft the devil’s foot,
+Teach me to hear mermaid’s singing,
+And find
+What wind
+Serves to advance an honest mind.
+
+If thou be’st born to strange sights,
+Things invisible to see,
+Ride ten thousand days and nights,
+Till age snow white hairs on thee.
+Thou, when thou return’st, wilt tell me,
+All strange wonders that befell thee,
+And swear
+No where
+Lives a woman true and fair.
+
+If thou find’st one, let me know;
+Such a pilgrimage were sweet.
+Yet do not, I would not go,
+Though at next door we might meet.
+Though she were true when you met her,
+And last till you write your letter,
+Yet she
+Will be
+False, ere I came, to two or three.`},
+  {key:"oldham",title:"To the Memory of Mr. Oldham",poet:"John Dryden",text:`Farewell, too little and too lately known,
+Whom I began to think and call my own:
+For sure our souls were near allied, and thine
+Cast in the same poetic mould with mine.
+One common note on either lyre did strike,
+And knaves and fools we both abhorred alike,
+To the same goal did both our studies drive:
+The last set out the soonest did arrive.
+
+Thus Nisus fell upon the slippery place,
+Whilst his young friend performed and won the race,
+O early ripe! To thy abundant store
+What could advancing age have added more?
+It might (what Nature never gives the young)
+Have taught the numbers of thy native tongue,
+But satire needs not those, and wit will shine
+Through the harsh cadence of a rugged line
+
+A noble error, and but seldom made,
+When poets are by too much force betrayed.
+Thy generous fruits, though gather’d ere their prime,
+Still showed a quickness; and maturing time
+But mellows what we write to the dull sweets of rhyme
+Once more, hail, and farewell! Farewell, thou young,
+But ah! too short, Marcellus of our tongue!
+Thy brows with ivy and with laurels bound;
+But Fate and gloomy night encompass thee around.`},
+  {key:"rape-of-lock",title:"An Extract from Canto 3 – The Rape of the Lock",poet:"Alexander Pope",text:`A two-edged weapon from her shining case:
+So ladies, in romance, assist their knight,
+Present the spear, and arm him for the fight.
+He takes the gift with reverence, and extends
+The little engine on his fingers’ ends;
+This just behind Belinda’s neck he spread,
+As o’er the fragrant steams she bends her head.
+
+Swift to the lock a thousand sprites repair,
+A thousand wings, by turns, blow back the hair;
+And thrice they twitch’d the diamond in her ear;
+Thrice she look’d back, and thrice the foe drew near.
+Just in that instant, anxious Ariel sought
+The close recesses of the virgin’s thought:
+As on the nosegay in her breast reclin’d,
+He watch’d th’ ideas rising in her mind,
+Sudden he view’d, in spite of all her art,
+An earthly lover lurking at her heart.
+Amazed, confused, he found his power expired,
+Resign’d to fate, and with a sigh retired.
+
+The peer now spreads the glitt’ring forfex wide,
+T’inclose the lock; now joins it, to divide.
+Ev’n then, before the fatal engine closed,
+A wretched sylph too fondly interposed;
+Fate urg’d the shears, and cut the Sylph in twain,
+(But airy substance soon unites again)
+The meeting points the sacred hair dissever
+From the fair head, for ever, and for ever!
+Then flash’d the living lightning from her eyes,
+And screams of horror rend th’ affrighted skies.
+Not louder shrieks to pitying Heav’n are cast,
+When husbands or when lap-dogs breathe their last;
+Or when rich China vessels, fall’n from high,
+In glitt’ring dust and painted fragments lie!`},
+  {key:"chimney-sweeper",title:"The Chimney Sweeper",poet:"William Blake",text:`When my mother died I was very young,
+And my father sold me while yet my tongue
+Could scarcely cry “weep! weep! weep! weep!”
+So your chimneys I sweep & in soot I sleep.
+
+There’s little Tom Dacre, who cried when his head
+That curled like a lamb’s back, was shaved, so I said,
+“Hush, Tom! Never mind it, for when your head’s bare,
+You know that the soot cannot spoil your white hair.”
+
+And so he was quiet, & that very night,
+As Tom was a-sleeping he had such a sight!
+That thousands of sweepers, Dick, Joe, Ned & Jack,
+Were all of them locked up in coffins of black;
+And by came an Angel who had a bright key,
+And he opened the coffins & set them all free;
+Then down a green plain, leaping, laughing they run,
+And wash in a river and shine in the Sun.
+
+Then naked & white, all their bags left behind,
+They rise upon clouds, and sport in the wind
+And the Angel told Tom, if he’d be a good boy,
+He’d have God for his father & never want joy.
+
+And so Tom awoke; and we rose in the dark
+And got with our bags & our brushes to work
+Though the morning was cold, Tom was happy & warm;
+So if all do their duty, they need not fear harm.`},
+  {key:"nightingale",title:"Ode to a Nightingale",poet:"John Keats",text:`My heart aches, and a drowsy numbness pains
+My sense, as though of hemlock I had drunk,
+Or emptied some dull opiate to the drains
+One minute past, and Lethe-wards had sunk:
+’Tis not through envy of thy happy lot,
+But being too happy in thine happiness,
+That thou, light-winged Dryad of the trees,
+In some melodious plot
+Of beechen green, and shadows numberless,
+Singest of summer in full-throated ease.
+
+O, for a draught of vintage! That hath been
+Cool’d a long age in the deep-delved earth,
+Tasting of Flora and the country green,
+Dance, and Provencal song, and sunburnt mirth!
+O for a beaker full of the warm South,
+Full of the true, the blushful Hippocrene,
+With beaded bubbles winking at the brim,
+And purple-stained mouth;
+That I might drink, and leave the world unseen,
+And with thee fade away into the forest dim:
+
+Fade away, dissolve, and quite forget
+What thou among the leaves hast never known,
+The weariness, the fever, and the fret
+Here, where men sit and hear each other groan;
+Where palsy shakes a few, sad, last gray hairs,
+Where youth grows pale, and spectre-thin, and dies;
+Where but to think is to be full of sorrow
+And leaden-eyed despairs,
+Where Beauty cannot keep her lustrous eyes,
+Or new Love pine at them beyond to-morrow.
+
+Away! away! for I will fly to thee,
+Not charioted by Bacchus and his pards,
+But on the viewless wings of Poesy,
+Though the dull brain perplexes and retards:
+Already with thee! Tender is the night,
+And haply the Queen-Moon is on her throne,
+Cluster’d around by all her starry Fays;
+But here there is no light,
+Save what from heaven is with the breezes blown
+Through verdurous glooms and winding mossy ways.
+
+I cannot see what flowers are at my feet,
+Nor what soft incense hangs upon the boughs,
+But, in embalmed darkness, guess each sweet
+Wherewith the seasonable month endows
+The grass, the thicket, and the fruit-tree wild;
+White hawthorn, and the pastoral eglantine;
+Fast fading violets cover’d up in leaves;
+And mid-May’s eldest child,
+The coming musk-rose, full of dewy wine,
+The murmurous haunt of flies on summer eves.
+
+Darkling I listen; and for many a time
+I have been half in love with easeful ease,
+Call’d him soft names in many a mused rhyme,
+To take into the air my quiet breath;
+Now more than ever seems it rich to cease,
+To cease upon the midnight with no pain,
+While thou art pouring forth thy soul abroad
+In such an ecstasy!
+Still wouldst thou sing, and I have ears in vain
+To thy high requiem become a sod.
+
+Thou wast not born for death, immortal Bird!
+No hungry generations tread thee down;
+The voice I hear this passing night was heard
+In ancient days by emperor and clown:
+Perhaps the self-same song that found a path
+Through the sad heart of Ruth, when, sick for home,
+She stood in tears amid the alien corn;
+The same that oft-times hath
+Charm’d magic casements, opening on the foam
+Of perilous seas, in faery lands forlorn.
+
+Forlorn! the very word is like a bell
+To toll me back from thee to my sole self!
+Adieu! the fancy cannot cheat so well
+As she is fam’d to do, deceiving elf.
+Adieu! adieu! thy plaintive anthem fades
+Past the near meadows, over the still stream,
+Up the hill-side; and now ’tis buried deep
+In the next valley-glades:
+Was it a vision, or a waking dream?
+Fled is that music: Do I wake or sleep?`},
+  {key:"slumber",title:"A Slumber Did My Spirit Seal",poet:"William Wordsworth",text:`A slumber did my spirit seal;
+I had no human fears:
+She seemed a thing that could not feel
+The touch of earthly years.
+
+No motion has she now, no force;
+She neither hears nor sees;
+Rolled round in earth’s diurnal course,
+With rocks, and stones, and trees.`},
+  {key:"snowdrop",title:"To a Snowdrop",poet:"William Wordsworth",text:`Lone Flower, hemmed in with snows and white as they
+But hardier far, once more I see thee bend
+Thy forehead, as if fearful to offend,
+Like an unbidden guest. Though day by day,
+Storms, sallying from the mountain-tops, waylay
+The rising sun, and on the plains descend;
+Yet art thou welcome, welcome as a friend
+Whose zeal outruns his promise! Blue-eyed May
+Shall soon behold this border thickly set
+With bright jonquils, their odours lavishing
+On the soft west-wind and his frolic peers;
+Nor will I then thy modest grace forget,
+Chaste Snowdrop, venturous harbinger of Spring,
+And pensive monitor of fleeting years!`},
+  {key:"remember",title:"Remember",poet:"Christina Rossetti",text:`Remember me when I am gone away,
+Gone far away into the silent land;
+When you can no more hold me by the hand,
+Nor I half turn to go yet turning stay.
+
+Remember me when no more day by day
+You tell me of our future that you plann'd:
+Only remember me; you understand
+It will be late to counsel then or pray.
+
+Yet if you should forget me for a while
+And afterwards remember, do not grieve:
+For if the darkness and corruption leave
+A vestige of the thoughts that once I had,
+
+Better by far you should forget and smile
+Than that you should remember and be sad.`},
+  {key:"among-school-children",title:"Among School Children",poet:"William Butler Yeats",text:`I
+I walk through the long schoolroom questioning;
+A kind old nun in a white hood replies;
+The children learn to cipher and to sing,
+To study reading-books and history,
+To cut and sew, be neat in everything
+In the best modern way—the children's eyes
+In momentary wonder stare upon
+A sixty-year-old smiling public man.
+
+II
+I dream of a Ledaean body, bent
+Above a sinking fire, a tale that she
+Told of a harsh reproof, or trivial event
+That changed some childish day to tragedy—
+Told, and it seemed that our two natures blent
+Into a sphere from youthful sympathy,
+Or else, to alter Plato's parable,
+Into the yolk and white of the one shell.
+
+III
+And thinking of that fit of grief or rage
+I look upon one child or t'other there
+And wonder if she stood so at that age—
+For even daughters of the swan can share
+Something of every paddler's heritage—
+And had that colour upon cheek or hair,
+And thereupon my heart is driven wild:
+She stands before me as a living child.
+
+IV
+Her present image floats into the mind—
+Did Quattrocento finger fashion it
+Hollow of cheek as though it drank the wind
+And took a mess of shadows for its meat?
+And I though never of Ledaean kind
+Had pretty plumage once—enough of that,
+Better to smile on all that smile, and show
+There is a comfortable kind of old scarecrow.
+
+V
+What youthful mother, a shape upon her lap
+Honey of generation had betrayed,
+And that must sleep, shriek, struggle to escape
+As recollection or the drug decide,
+Would think her son, did she but see that shape
+With sixty or more winters on its head,
+A compensation for the pang of his birth,
+Or the uncertainty of his setting forth?
+
+VI
+Plato thought nature but a spume that plays
+Upon a ghostly paradigm of things;
+Solider Aristotle played the taws
+Upon the bottom of a king of kings;
+World-famous golden-thighed Pythagoras
+Fingered upon a fiddle-stick or strings
+What a star sang and careless Muses heard:
+Old clothes upon old sticks to scare a bird.
+
+VII
+Both nuns and mothers worship images,
+But those the candles light are not as those
+That animate a mother's reveries,
+But keep a marble or a bronze repose.
+And yet they too break hearts—O Presences
+That passion, piety or affection knows,
+And that all heavenly glory symbolize—
+O self-born mockers of man's enterprise;
+
+VIII
+Labour is blossoming or dancing where
+The body is not bruised to pleasure soul,
+Nor beauty born out of its own despair,
+Nor blear-eyed wisdom out of midnight oil.
+O chestnut tree, great rooted blossomer,
+Are you the leaf, the blossom or the bole?
+O body swayed to music, O brightening glance,
+How can we know the dancer from the dance?`},
+  {key:"spring-fall",title:"Spring and Fall (To a Young Child)",poet:"Gerard Manley Hopkins",text:`Margaret, are you grieving
+Over Goldengrove unleaving?
+Leaves, like the things of man, you
+With your fresh thoughts care for, can you?
+
+Ah! as the heart grows older
+It will come to such sights colder
+By and by, nor spare a sigh
+Though worlds of wanwood leafmeal lie;
+And yet you will weep and know why.
+
+Now no matter, child, the name:
+Sorrow’s springs are the same.
+Nor mouth had, no nor mind, expressed
+What heart heard of, ghost guessed:
+It is the blight man was born for,
+It is Margaret you mourn for.`},
+];
+
+function addSamplePoem(key){
+  const sample=SAMPLE_POEMS.find(p=>p.key===key);if(!sample||!sample.text)return;
+  const exists=data.poems.some(p=>p.title===sample.title&&p.poet===sample.poet&&p.text===sample.text);
+  if(exists){alert("This sample is already in your poem collection.");return;}
+  data.poems.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2),title:sample.title,poet:sample.poet,text:sample.text,xp:0,best:[null,null,null,null],learnedWords:[],wordCredits:{},openedAt:0,createdAt:Date.now(),sampleKey:key});
+  saveData();renderHome();
+  const button=document.querySelector(`[data-add-sample="${key}"]`);
+  if(button){button.textContent="Added ✓";button.disabled=true;}
+}
+
+function renderSampleLibrary(){
+  const container=$("sampleLibrary");container.innerHTML="";
+  const practiceReady=SAMPLE_POEMS.filter(sample=>!!sample.text);
+  practiceReady.forEach(sample=>{
+    const already=data.poems.some(p=>p.title===sample.title&&p.poet===sample.poet&&p.text===sample.text);
+    const card=document.createElement("article");card.className="sample-card";
+    const title=document.createElement("h3");title.textContent=sample.title;
+    const poet=document.createElement("p");poet.className="small";poet.textContent="By "+sample.poet;
+    const excerpt=document.createElement("p");excerpt.className="small";
+    const allLines=sample.text.split(/\r?\n/).filter(line=>line.trim());
+    excerpt.textContent=allLines.slice(0,2).map(line=>line.trim()).join(" / ")+(allLines.length>2?" …":"");
+    const add=document.createElement("button");add.className="primary";add.dataset.addSample=sample.key;
+    add.textContent=already?"Added ✓":"＋ Add to my poems";add.disabled=already;
+    add.addEventListener("click",()=>addSamplePoem(sample.key));
+    card.append(title,poet,excerpt,add);container.append(card);
+  });
+
+}
+
+function renderInsights(){
+  const totals=overallTotals();
+  const attempted=data.poems.reduce((sum,p)=>sum+p.best.filter(v=>v!==null&&v!==undefined).length,0);
+  const perfect=data.poems.reduce((sum,p)=>sum+p.best.filter(v=>v===100).length,0);
+  const mastered=data.poems.filter(p=>poemPercent(p)===100&&poemWordCount(p)>0).length;
+  const summary=$("reportSummary");summary.innerHTML="";
+  const metrics=[
+    ["Words practised",`${totals.wordsCredited} / ${totals.totalWords}`],
+    ["Overall recall credit",totals.percent+"%"],
+    ["Challenges attempted",attempted],
+    ["Perfect challenge scores",perfect],
+    ["Poems mastered",mastered]
+  ];
+  metrics.forEach(([label,value])=>{const card=document.createElement("div");card.className="insight-card";const strong=document.createElement("strong");strong.textContent=value;const small=document.createElement("span");small.className="small";small.textContent=label;card.append(strong,small);summary.append(card);});
+
+  const challengeNames=["Line by Line","Word by Word","First Letter","Ultimate Recall"];
+  const challengeBox=$("challengeReport");challengeBox.innerHTML="";
+  challengeNames.forEach((name,index)=>{
+    const scores=data.poems.map(p=>p.best[index]).filter(v=>v!==null&&v!==undefined);
+    const average=scores.length?Math.round(scores.reduce((a,b)=>a+b,0)/scores.length):0;
+    const row=document.createElement("div");row.className="report-row";
+    const label=document.createElement("strong");label.textContent=name;
+    const value=document.createElement("span");value.className="small";value.textContent=scores.length?`${average}% average · ${scores.length} attempt${scores.length===1?"":"s"}`:"Not attempted yet";
+    const track=document.createElement("div");track.className="progress";const fill=document.createElement("div");fill.style.width=average+"%";track.append(fill);
+    row.append(label,value,track);challengeBox.append(row);
+  });
+
+  const unlocked=data.poems.some(p=>p.openedAt>0);
+  const learned=totals.wordsCredited>=25;
+  const perfectAny=data.poems.some(p=>p.best.some(v=>v===100));
+  const fourfold=data.poems.some(p=>p.best.length===4&&p.best.every(v=>v===100));
+  const poemMaster=mastered>=1;
+  const libraryBuilder=data.poems.length>=3;
+  const badges=[
+    ["🌱","First Steps","Open your first poem.",unlocked],
+    ["📝","Word Collector","Recall 25 different words.",learned],
+    ["🎯","Perfect Shot","Earn a 100% challenge score.",perfectAny],
+    ["🏆","Fourfold Master","Get 100% in all four challenges on one poem.",fourfold],
+    ["👑","Poetry Master","Fully master a poem.",poemMaster],
+    ["📚","Library Builder","Collect at least three poems.",libraryBuilder]
+  ];
+  const badgeBox=$("achievementBadges");badgeBox.innerHTML="";
+  badges.forEach(([icon,name,description,earned])=>{
+    const card=document.createElement("div");card.className="achievement"+(earned?" unlocked":"");
+    const title=document.createElement("strong");title.textContent=icon+" "+name;
+    const detail=document.createElement("small");detail.textContent=(earned?"Unlocked · ":"Locked · ")+description;
+    card.append(title,detail);badgeBox.append(card);
+  });
+}
+
 function renderHome(){
   updateStats();
+  renderInsights();
+  renderSampleLibrary();
   const list=$("poemList");list.innerHTML="";
   const filter=$("poemFilter").value;
-  const sorted=[...data.poems].sort((a,b)=>(b.openedAt||0)-(a.openedAt||0));
+  const sortBy=$("poemSort")?.value||"lastOpened";
+  const sortDirection=$("poemSortDirection")?.value||"desc";
+  const sorted=[...data.poems].sort((a,b)=>{
+    let comparison=0;
+    if(sortBy==="title") comparison=String(a.title||"").localeCompare(String(b.title||""),undefined,{sensitivity:"base"});
+    else if(sortBy==="createdAt") comparison=(Number(a.createdAt)||0)-(Number(b.createdAt)||0);
+    else comparison=(Number(a.openedAt)||0)-(Number(b.openedAt)||0);
+    if(comparison===0) comparison=String(a.title||"").localeCompare(String(b.title||""),undefined,{sensitivity:"base"});
+    return sortDirection==="asc"?comparison:-comparison;
+  });
   const visible=sorted.filter(p=>{
     const pct=poemPercent(p);
     if(filter==="untouched")return !p.openedAt;
@@ -833,7 +1490,7 @@ function addPoem(){
   const title=$("poemTitle").value.trim(),text=$("poemText").value.replace(/\r/g,"").trim(),poet=$("poetName").value.trim();
   if(!title||!text){$("addFeedback").textContent="Please enter both a title and a poem.";$("addFeedback").className="feedback bad";return;}
   if(!(text.match(/\S+/g)||[]).some(firstLetter)){$("addFeedback").textContent="Please enter a poem containing at least one word.";$("addFeedback").className="feedback bad";return;}
-  data.poems.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2),title,text,poet,xp:0,best:[null,null,null,null],learnedWords:[],wordCredits:{},openedAt:0});
+  data.poems.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2),title,text,poet,xp:0,best:[null,null,null,null],learnedWords:[],wordCredits:{},openedAt:0,createdAt:Date.now()});
   saveData();$("poemTitle").value="";$("poetName").value="";$("poemText").value="";
   $("addFeedback").textContent="Poem added to your quest!";$("addFeedback").className="feedback good";
   $("addPoemForm").classList.add("hidden");$("poemFilter").value="all";renderHome();
@@ -959,7 +1616,6 @@ function fourChoices(correct,all){
 }
 
 function startActivity(selectedStage,difficulty=lastDifficulty){
-  clearAdvanceTimer();
   stopPoemReading();
   stage=selectedStage;
   lastStage=selectedStage;
@@ -968,13 +1624,7 @@ function startActivity(selectedStage,difficulty=lastDifficulty){
   mistakes=0;
   locked=false;
   revealed=new Set();
-  if(stage===0){
-    const lineCount=nonblankLines().length;
-    hintLimit=lineCount>0?Math.max(3,Math.floor(lineCount*0.10)):0;
-  }else{
-    const wordCount=poemWordCount(currentPoem);
-    hintLimit=wordCount>0?Math.max(1,Math.floor(wordCount*0.10)):0;
-  }
+  hintLimit=poemWordCount(currentPoem)>0?Math.max(1,Math.floor(poemWordCount(currentPoem)*0.10)):0;
   hintsUsed=0;
   hinted=new Set();
 
@@ -1019,16 +1669,35 @@ function startActivity(selectedStage,difficulty=lastDifficulty){
 /* Stage 3 uses visible blanks to show where hidden words belong.
    Other stages reveal only words already earned or shown as hints. */
 function renderPoem(){
+  const allLines=lines();
+  // Keep the challenge preview compact: show only a three-line window
+  // around the line containing the current question.
+  let activeLine=0;
+  if(stage===0){
+    activeLine=items[index]??0;
+  }else{
+    const activeToken=items[index]??0;
+    let seenTokens=0;
+    for(let i=0;i<allLines.length;i++){
+      const count=(allLines[i].match(/\S+/g)||[]).length;
+      if(activeToken<seenTokens+count){activeLine=i;break;}
+      seenTokens+=count;
+    }
+  }
+  const windowSize=Math.min(3,allLines.length);
+  const start=Math.max(0,Math.min(activeLine-1,allLines.length-windowSize));
+  const end=Math.min(allLines.length,start+windowSize);
   let tokenIndex=0;
-  const output=lines().map(line=>{
+  const output=allLines.map((line,lineIndex)=>{
     const parts=line.match(/\s+|\S+/g)||[];
-    return parts.map(part=>{
+    const rendered=parts.map(part=>{
       if(/^\s+$/.test(part))return part;
       const i=tokenIndex++;
       if(revealed.has(i))return escapeHTML(part);
       return stage===2?'<span class="blank-word">____</span>':"";
     }).join("");
-  });
+    return lineIndex>=start&&lineIndex<end?rendered:null;
+  }).filter(line=>line!==null);
   $("poemDisplay").innerHTML=output.join("\n");
 }
 
@@ -1043,65 +1712,44 @@ function revealLine(lineIndex){
 function updateHintUI(){
   const remaining=Math.max(0,hintLimit-hintsUsed);
   $("hintCount").textContent=`Hints remaining: ${remaining}/${hintLimit}`;
-  const hasCurrentTarget=getCurrentHintTarget()!==null;
-  $("hintButton").disabled=remaining===0||locked||index>=items.length||!hasCurrentTarget;
+  const hasNextWord=getNextHintToken()!==null;
+  $("hintButton").disabled=remaining===0||locked||index>=items.length||!hasNextWord;
 }
 
-function getCurrentHintTarget(){
-  if(locked||index>=items.length)return null;
+function getNextHintToken(){
+  let candidates=[];
   if(stage===0){
-    const lineIndex=items[index];
-    const lineTokens=lineTokenIndexes(lineIndex);
-    const hasUnrevealed=lineTokens.some(tokenIndex=>!revealed.has(tokenIndex));
-    return hasUnrevealed?lineIndex:null;
+    // In Line by Line, a single hint reveals the entire current line.
+    candidates=lineTokenIndexes(items[index]??-1);
+  }else{
+    // In every other stage, reveal only the current/next unanswered word.
+    candidates=items.slice(index);
   }
-  const tokenIndex=items[index];
-  return tokenIndex!==undefined&&firstLetter(tokens()[tokenIndex])&&!revealed.has(tokenIndex)?tokenIndex:null;
+  return candidates.find(tokenIndex=>firstLetter(tokens()[tokenIndex])&&!revealed.has(tokenIndex))??null;
 }
 
 function useHint(){
-  if(locked||hintsUsed>=hintLimit||index>=items.length)return;
-  const target=getCurrentHintTarget();
-  if(target===null){updateHintUI();return;}
-
-  locked=true;
-  hintsUsed++;
+  if(locked||hintsUsed>=hintLimit)return;
+  const tokenIndex=getNextHintToken();
+  if(tokenIndex===null){updateHintUI();return;}
 
   if(stage===0){
-    const lineIndex=target;
-    const eligibleLineIndexes=lineTokenIndexes(lineIndex).filter(i=>firstLetter(tokens()[i]));
-    revealLine(lineIndex);
-    eligibleLineIndexes.forEach(i=>hinted.add(i));
-    markLearned(eligibleLineIndexes,RECALL_CREDITS.line);
-    disableChoices();
+    const lineIndexes=lineTokenIndexes(items[index]).filter(i=>firstLetter(tokens()[i]));
+    revealLine(items[index]);
+    lineIndexes.forEach(i=>hinted.add(i));
+    hintsUsed++;
     renderPoem();
-    updatePoemStats();
     updateHintUI();
-    $("feedback").textContent="Hint used: line revealed. Moving to next line…";
+    $("feedback").textContent="Hint used: the whole line has been revealed.";
   }else{
-    const tokenIndex=target;
     revealWord(tokenIndex);
     hinted.add(tokenIndex);
-    markLearned([tokenIndex],RECALL_CREDITS.line);
-    if(stage===1){
-      disableChoices();
-    }else{
-      $("letterInput").disabled=true;
-      $("submitLetter").disabled=true;
-    }
+    hintsUsed++;
     renderPoem();
-    updatePoemStats();
     updateHintUI();
-    $("feedback").textContent=`Hint used: “${tokens()[tokenIndex]}”. Moving on…`;
+    $("feedback").textContent=`Hint used: “${tokens()[tokenIndex]}”`;
   }
   $("feedback").className="feedback";
-
-  clearAdvanceTimer();
-  advanceTimer=setTimeout(()=>{
-    advanceTimer=null;
-    index++;
-    renderQuestion();
-  },stage===0?450:350);
 }
 
 function updateProgress(){
@@ -1112,7 +1760,6 @@ function updateProgress(){
 }
 
 function renderQuestion(){
-  clearAdvanceTimer();
   // Reset the answer lock before recalculating hint availability.
   locked=false;
   renderPoem();
@@ -1155,14 +1802,11 @@ function renderLineQuestion(){
         revealLine(items[index]);
         markLearned(lineTokenIndexes(items[index]).filter(i=>firstLetter(tokens()[i])),RECALL_CREDITS.line);
         disableChoices();
-        updateHintUI();
 
         $("feedback").textContent="Correct! Line revealed.";
         $("feedback").className="feedback good";
 
-        clearAdvanceTimer();
-        advanceTimer=setTimeout(()=>{
-          advanceTimer=null;
+        setTimeout(()=>{
           index++;
           renderQuestion();
         },400);
@@ -1194,14 +1838,11 @@ function renderWordQuestion(){
         revealWord(items[index]);
         markLearned([items[index]],RECALL_CREDITS.word);
         disableChoices();
-        updateHintUI();
 
         $("feedback").textContent="Correct! Word revealed.";
         $("feedback").className="feedback good";
 
-        clearAdvanceTimer();
-        advanceTimer=setTimeout(()=>{
-          advanceTimer=null;
+        setTimeout(()=>{
           index++;
           renderQuestion();
         },300);
@@ -1233,11 +1874,9 @@ function submitLetter(){
   if(answer===firstLetter(word)){
     locked=true;score++;revealWord(items[index]);markLearned([items[index]],stage===2?RECALL_CREDITS.firstLetter[lastDifficulty]:RECALL_CREDITS.ultimate);
     $("letterInput").disabled=true;$("submitLetter").disabled=true;
-    updateHintUI();
     $("feedback").textContent="Correct! Word revealed.";$("feedback").className="feedback good";
     renderPoem();updateProgress();updatePoemStats();
-    clearAdvanceTimer();
-    advanceTimer=setTimeout(()=>{advanceTimer=null;index++;renderQuestion();},350);
+    setTimeout(()=>{index++;renderQuestion();},350);
   }else{
     mistakes++;$("letterInput").value="";
     $("feedback").textContent=`Incorrect! Try again. ${3-mistakes} attempt${3-mistakes===1?"":"s"} left.`;
@@ -1247,9 +1886,7 @@ function submitLetter(){
 }
 
 function failChallenge(message){
-  clearAdvanceTimer();
   locked=true;
-  updateHintUI();
   $("failureMessage").textContent=message+" You can restart the challenge or leave it.";
   $("failureOverlay").classList.remove("hidden");
 }
@@ -1261,7 +1898,6 @@ function disableChoices(){
 }
 
 function finishActivity(){
-  clearAdvanceTimer();
   $("hintButton").disabled=true;
   let total=0;
 
@@ -1288,7 +1924,6 @@ function finishActivity(){
 }
 
 function backToActivities(){
-  clearAdvanceTimer();
   $("failureOverlay").classList.add("hidden");
   updatePoemStats();
   show("activities");
@@ -1319,11 +1954,33 @@ $("cancelPoemEdit").addEventListener("click",()=>{
   $("editPoemForm").classList.add("hidden");
   $("editFeedback").textContent="";
 });
+function setHomeTab(tab){
+  const overview=tab!=="questBook";
+  $("overviewTab").classList.toggle("hidden",!overview);
+  $("questBookTab").classList.toggle("hidden",overview);
+  $("overviewTabButton").classList.toggle("active",overview);
+  $("questBookTabButton").classList.toggle("active",!overview);
+  $("overviewTabButton").setAttribute("aria-selected",String(overview));
+  $("questBookTabButton").setAttribute("aria-selected",String(!overview));
+}
+$("overviewTabButton").addEventListener("click",()=>setHomeTab("overview"));
+$("questBookTabButton").addEventListener("click",()=>setHomeTab("questBook"));
 $("poemFilter").addEventListener("change",renderHome);
+$("poemSort").addEventListener("change",renderHome);
+$("toggleSortDirection").addEventListener("click",()=>{
+  const direction=$("poemSortDirection");
+  direction.value=direction.value==="desc"?"asc":"desc";
+  const ascending=direction.value==="asc";
+  $("toggleSortDirection").textContent=ascending?"↑":"↓";
+  $("toggleSortDirection").setAttribute("aria-label",ascending?"Ascending order":"Descending order");
+  $("toggleSortDirection").title=ascending?"Ascending order":"Descending order";
+  renderHome();
+});
 
 $("backHome").addEventListener("click",()=>{
   stopPoemReading();
   renderHome();
+  setHomeTab("questBook");
   show("home");
 });
 
@@ -1494,7 +2151,63 @@ $("colorTheme").addEventListener("change",event=>{
 applyAppearance();
 loadSavedWallpaper();
 
+function leaveWelcome(openSamples=false){
+  const welcome=$("welcome");
+  if(welcome.classList.contains("welcome-exit"))return;
+  renderHome();
+  $("home").classList.remove("hidden");
+  if(openSamples){$("sampleLibrary").classList.remove("hidden");$("toggleSamples").textContent="Hide samples";}
+  welcome.classList.add("welcome-exit");
+  const reveal=()=>{
+    if(!welcome.isConnected||welcome.classList.contains("hidden"))return;
+    show("home");
+    if(openSamples)$("sampleLibraryPanel").scrollIntoView({behavior:"smooth",block:"start"});
+  };
+  welcome.addEventListener("transitionend",event=>{if(event.target===welcome&&event.propertyName==="opacity")reveal();},{once:true});
+  setTimeout(reveal,750);
+}
+$("welcomeStart").addEventListener("click",()=>leaveWelcome(false));
+$("welcomeSamples").addEventListener("click",()=>leaveWelcome(true));
+$("toggleSamples").addEventListener("click",()=>{
+  const panel=$("sampleLibrary");panel.classList.toggle("hidden");
+  $("toggleSamples").textContent=panel.classList.contains("hidden")?"Browse samples":"Hide samples";
+});
+function openDialog(dialogId,buttonId){
+  const dialog=$(dialogId),button=$(buttonId);
+  dialog.classList.remove("hidden");
+  button.setAttribute("aria-expanded","true");
+  document.body.style.overflow="hidden";
+  const close=dialog.querySelector("button[aria-label^='Close']");
+  if(close)close.focus();
+}
+function closeDialog(dialogId,buttonId){
+  const dialog=$(dialogId),button=$(buttonId);
+  dialog.classList.add("hidden");
+  button.setAttribute("aria-expanded","false");
+  if($("progressReportDialog").classList.contains("hidden")&&$("achievementBadgesDialog").classList.contains("hidden"))document.body.style.overflow="";
+  button.focus();
+}
+$("toggleProgressReport").addEventListener("click",()=>openDialog("progressReportDialog","toggleProgressReport"));
+$("closeProgressReport").addEventListener("click",()=>closeDialog("progressReportDialog","toggleProgressReport"));
+$("toggleAchievementBadges").addEventListener("click",()=>openDialog("achievementBadgesDialog","toggleAchievementBadges"));
+$("closeAchievementBadges").addEventListener("click",()=>closeDialog("achievementBadgesDialog","toggleAchievementBadges"));
+["progressReportDialog","achievementBadgesDialog"].forEach(dialogId=>{
+  const dialog=$(dialogId);
+  dialog.addEventListener("click",event=>{
+    if(event.target===dialog){
+      const isProgress=dialogId==="progressReportDialog";
+      closeDialog(dialogId,isProgress?"toggleProgressReport":"toggleAchievementBadges");
+    }
+  });
+});
+document.addEventListener("keydown",event=>{
+  if(event.key!=="Escape")return;
+  if(!$("progressReportDialog").classList.contains("hidden"))closeDialog("progressReportDialog","toggleProgressReport");
+  else if(!$("achievementBadgesDialog").classList.contains("hidden"))closeDialog("achievementBadgesDialog","toggleAchievementBadges");
+});
+
 renderHome();
+show("welcome");
 </script>
 </body>
 </html>
